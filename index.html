@@ -1,0 +1,911 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/><meta name="theme-color" content="#faf8f5" id="themeColorMeta"/><title>Strix</title><style>:root{--bg:#faf8f5;--surface:#fff;--surface-2:#f5f2ed;--border:#ece9e2;--ink:#1e1b2e;--ink-2:#6b7280;--ink-3:#94a3b8;--accent:#7c3aed;--accent-hover:#6d28d9;--accent-bg:#f3e8ff;--accent-2:#f59e0b;--success:#059669;--success-bg:#d1fae5;--danger:#dc2626;--danger-bg:#fee2e2;--warn-bg:#fef3c7;--warn:#f59e0b;--purple:#8430ce;--shadow-1:0 1px 3px rgba(30,27,46,.06);--shadow-2:0 8px 24px rgba(30,27,46,.08);--shadow-3:0 12px 32px rgba(124,58,237,.15);--scrim:rgba(30,27,46,.5)}
+[data-theme="dark"]{--bg:#1a1625;--surface:#251f37;--surface-2:#2f2842;--border:#3d3555;--ink:#f5f0ff;--ink-2:#a89fc4;--ink-3:#6b6389;--accent:#a78bfa;--accent-hover:#c4b5fd;--accent-bg:#3d3555;--success:#10b981;--success-bg:#1a4032;--danger:#f87171;--danger-bg:#4a1f1f;--warn-bg:#442f14;--warn:#fbbf24;--purple:#d7aefb;--shadow-1:0 1px 3px rgba(0,0,0,.3);--shadow-2:0 8px 24px rgba(0,0,0,.4);--scrim:rgba(0,0,0,.7)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .2s,color .2s;overscroll-behavior:none}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+button{background:none;border:none;cursor:pointer;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.hidden{display:none!important}
+svg{flex-shrink:0}
+.icon-lg{width:22px;height:22px;display:inline-flex}
+.icon-md{width:20px;height:20px;display:inline-flex}
+.icon-sm{width:18px;height:18px;display:inline-flex}
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+.input-field{margin-bottom:12px;position:relative}
+.input-field input,.input-field select,.input-field textarea{width:100%;padding:16px 18px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);outline:none;font-size:15px;color:var(--ink)}
+.input-field input::placeholder,.input-field textarea::placeholder{color:var(--ink-3)}
+.input-field textarea{resize:vertical;font-family:inherit}
+.input-field input:focus,.input-field textarea:focus,.input-field select:focus{border-color:var(--accent)}
+.input-field.with-actions input{padding-right:96px}
+.input-actions{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.ib-mini{width:36px;height:36px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.ib-mini:hover{background:var(--border);color:var(--ink)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.form-row{grid-template-columns:1fr;gap:0}}
+.lock-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;background:linear-gradient(180deg,var(--accent-bg) 0%,var(--bg) 50%)}
+.lock-mascot{margin-bottom:20px;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.owl-hand{transform-origin:100px 200px;transform:translateY(50px);transition:transform .35s cubic-bezier(.5,-.3,.35,1.3);opacity:0}
+.hiding-eyes .owl-hand{opacity:1}
+.hiding-eyes .owl-hand.left{transform:translate(-8px,-16px) rotate(-25deg)}
+.hiding-eyes .owl-hand.right{transform:translate(8px,-16px) rotate(25deg)}
+.hiding-eyes.peeking .owl-hand.right{transform:translate(8px,-2px) rotate(15deg)}
+.owl-pupil{transition:transform .3s ease}
+.hiding-eyes.peeking .owl-pupil.right{transform:translate(-3px,2px)}
+.owl-blush{opacity:0;transition:opacity .3s}
+.hiding-eyes .owl-blush{opacity:.7}
+.hiding-eyes.peeking .owl-blush{opacity:.9}
+.lock-card{width:100%;max-width:400px;background:var(--surface);border-radius:20px;padding:32px 26px;box-shadow:var(--shadow-2)}
+.brand{text-align:center;margin-bottom:24px}
+.brand h1{margin:0 0 4px;font-size:32px;font-weight:800;color:var(--accent)}
+.tagline{color:var(--ink-2);font-size:14px;margin:0}
+.lock-card h2{font-size:18px;font-weight:600;margin:8px 0 4px;text-align:center}
+.hint{color:var(--ink-2);font-size:13px;text-align:center;margin:0 0 18px}
+.hint-display{background:var(--warn-bg);color:#92400e;padding:12px;border-radius:12px;font-size:13px;margin-bottom:12px}
+[data-theme="dark"] .hint-display{color:#fbbf24}
+.err{background:var(--danger-bg);color:var(--danger);padding:12px 14px;border-radius:12px;font-size:13px;margin-top:10px}
+.unlock-progress{text-align:center;color:var(--ink-2);font-size:13px;margin-top:10px}
+.danger-zone{margin-top:20px;text-align:center;border-top:1px solid var(--border);padding-top:16px}
+.link-danger{color:var(--danger);font-size:13px;padding:4px}
+.strength-warnings{color:var(--danger);font-size:12px;margin-bottom:10px;padding:0 4px}
+.btn-primary{width:100%;padding:15px;background:var(--accent);color:#fff;border-radius:14px;font-weight:600;font-size:15px;box-shadow:var(--shadow-3)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:disabled{opacity:.5}
+.btn-secondary{width:100%;padding:13px;border:1.5px solid var(--border);color:var(--accent);background:transparent;border-radius:14px;font-weight:500;margin-top:10px}
+.btn-danger{width:100%;padding:13px;border:1.5px solid var(--danger);color:var(--danger);background:transparent;border-radius:14px;font-weight:500;margin-top:20px}
+.strength-wrap{height:4px;background:var(--border);border-radius:2px;margin:2px 4px 4px;overflow:hidden}
+#strengthBar,#pwStrengthBar{height:100%;width:0%;background:var(--danger);transition:width .2s,background .2s}
+.strength-label{font-size:12px;color:var(--ink-2);margin-bottom:8px;padding:0 4px}
+.topbar{display:flex;align-items:center;gap:12px;padding:24px 20px 16px;background:var(--bg);position:sticky;top:0;z-index:10}
+.greeting{flex:1}
+.greeting-label{font-size:14px;color:var(--ink-2);font-weight:500}
+.greeting-name{font-size:22px;font-weight:700;margin-top:2px}
+.page-title{flex:1;font-size:24px;font-weight:700}
+.avatar-btn{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#fff;box-shadow:var(--shadow-1)}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+.icon-btn:hover{background:var(--surface-2)}
+.text-btn{padding:10px 18px;background:var(--accent);color:#fff;font-weight:600;font-size:14px;border-radius:12px}
+.page{display:none;padding-bottom:100px}.page.active{display:block}
+.content{padding:0 20px}
+.hero-card{background:linear-gradient(135deg,var(--accent) 0%,#a78bfa 100%);color:#fff;border-radius:24px;padding:24px;margin-bottom:20px;box-shadow:var(--shadow-3);position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:rgba(255,255,255,.08);border-radius:50%}
+.hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.hero-label{font-size:13px;opacity:.9;font-weight:500}
+.hero-eye{color:#fff;opacity:.8}
+.hero-value{font-size:42px;font-weight:800;margin:6px 0 2px;position:relative;z-index:1}
+.hero-sub{font-size:13px;opacity:.85;position:relative;z-index:1}
+.hero-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;position:relative;z-index:1;padding-top:20px;border-top:1px solid rgba(255,255,255,.15)}
+.mini-stat{display:flex;align-items:center;gap:8px}
+.mini-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#fff}
+.mini-num{font-size:18px;font-weight:700;line-height:1}
+.mini-label{font-size:11px;opacity:.8;margin-top:2px}
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.qa-card{background:var(--surface);border-radius:14px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-1);color:var(--ink);font-size:13px;font-weight:500}
+.qa-card:hover{box-shadow:var(--shadow-2);transform:translateY(-2px)}
+.qa-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.qa-pw .qa-icon{background:var(--accent-bg);color:var(--accent)}
+.qa-seed .qa-icon{background:var(--warn-bg);color:var(--warn)}
+.qa-note .qa-icon{background:var(--success-bg);color:var(--success)}
+.search-pill{display:flex;align-items:center;gap:12px;height:50px;background:var(--surface);border-radius:16px;padding:0 18px;margin-bottom:20px;box-shadow:var(--shadow-1);color:var(--ink-2)}
+.search-pill input{border:none;outline:none;background:transparent;flex:1;font-size:15px;color:var(--ink)}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px}
+.section-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.filter-chips{display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;scrollbar-width:none}
+.filter-chips::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;padding:8px 16px;background:var(--surface);border-radius:20px;font-size:13px;font-weight:500;color:var(--ink-2);box-shadow:var(--shadow-1)}
+.fchip.active{background:var(--accent);color:#fff}
+.bulk-bar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--accent-bg);color:var(--accent);position:sticky;top:76px;z-index:9}
+.bulk-bar #bulkCount{flex:1;font-weight:600}
+.entry-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.entry-list-section{padding:12px 4px 4px;font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.5px}
+.entry-row{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-1);color:var(--ink);text-align:left;width:100%;cursor:pointer;justify-content:flex-start;position:relative}
+.entry-row:hover{box-shadow:var(--shadow-2)}
+.entry-row.selected{background:var(--accent-bg)}
+.entry-checkbox{display:none;width:22px;height:22px;border:2px solid var(--border);border-radius:6px;align-items:center;justify-content:center;flex-shrink:0;background:var(--surface);color:#fff}
+.bulk-mode .entry-checkbox{display:flex}
+.entry-row.selected .entry-checkbox{background:var(--accent);border-color:var(--accent)}
+.entry-row.selected .entry-checkbox::after{content:"\2713"}
+.site-icon{width:44px;height:44px;border-radius:12px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:700}
+.site-icon svg{width:100%;height:100%}
+.site-icon.large{width:56px;height:56px;border-radius:16px;font-size:22px}
+.entry-main{flex:1;min-width:0}
+.entry-title{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-sub{font-size:13px;color:var(--ink-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-right{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:12px;flex-shrink:0}
+.entry-fav.on{color:var(--accent-2)}
+.entry-badge-danger{background:var(--danger);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;font-weight:600;text-transform:uppercase}
+.empty{text-align:center;padding:60px 20px;color:var(--ink-2)}
+.empty-mascot{margin-bottom:16px;color:var(--ink-3)}
+.empty h3{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--ink)}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+@media (min-width:600px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:var(--surface);border-radius:14px;padding:18px 16px;box-shadow:var(--shadow-1)}
+.stat-value{font-size:28px;font-weight:800;color:var(--accent);line-height:1}
+.stat-label{font-size:13px;color:var(--ink-2);margin-top:4px}
+.alert-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow-1)}
+.alert-card.warn{background:var(--warn-bg)}
+.alert-card.ok{background:var(--success-bg)}
+.alert-card.danger{background:var(--danger-bg)}
+.alert-card.purple{background:rgba(132,48,206,.15)}
+.alert-icon{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+[data-theme="dark"] .alert-icon{background:rgba(0,0,0,.3)}
+.alert-card.warn .alert-icon{color:var(--warn)}
+.alert-card.ok .alert-icon{color:var(--success)}
+.alert-card.danger .alert-icon{color:var(--danger)}
+.alert-card.purple .alert-icon{color:var(--purple)}
+.alert-value{font-size:20px;font-weight:700;line-height:1}
+.alert-label{font-size:13px;color:var(--ink-2);margin-top:2px}
+.breakdown{background:var(--surface);border-radius:14px;padding:4px 0;box-shadow:var(--shadow-1)}
+.br-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-size:14px}
+.br-row+.br-row{border-top:1px solid var(--border)}
+.br-cat{display:flex;align-items:center;gap:10px}
+.br-dot{width:10px;height:10px;border-radius:50%}
+.br-count{color:var(--ink-2);font-weight:600}
+.settings-group{background:var(--surface);border-radius:14px;margin-bottom:12px;padding:6px 0;box-shadow:var(--shadow-1)}
+.settings-label{padding:12px 16px 6px;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.settings-row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;color:var(--ink);justify-content:flex-start}
+.settings-row:hover{background:var(--surface-2)}
+.settings-icon{width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--ink-2);flex-shrink:0}
+.settings-title{flex:1;font-size:15px;font-weight:500}
+.settings-value{color:var(--ink-2);font-size:14px}
+.chev{color:var(--ink-3);display:flex;align-items:center;justify-content:center}
+.settings-row.danger .settings-title{color:var(--danger)}
+.settings-row.danger .settings-icon{background:var(--danger-bg);color:var(--danger)}
+.theme-switch{display:flex;gap:4px;background:var(--surface-2);padding:3px;border-radius:20px}
+.theme-opt{padding:6px 10px;border-radius:16px;color:var(--ink-2)}
+.theme-opt.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-1)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;height:70px;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink-3);font-size:11px;font-weight:600;padding:8px 4px;position:relative}
+.nav-item.active{color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;top:8px;left:50%;width:48px;height:32px;background:var(--accent-bg);border-radius:16px;transform:translateX(-50%);z-index:-1}
+.modal{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-start;justify-content:center;z-index:50}
+.modal-card{background:var(--bg);width:100%;height:100%;max-width:560px;max-height:100%;overflow:hidden;display:flex;flex-direction:column}
+.modal-card.small{height:auto;max-height:90vh;border-radius:24px;margin:auto;background:var(--surface)}
+.modal-header{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--surface)}
+.modal-title{flex:1;font-size:17px;font-weight:700}
+.modal-header .icon-btn{background:transparent;box-shadow:none}
+.modal-body{padding:20px 20px 40px;overflow-y:auto;flex:1}
+.form-section{font-size:13px;font-weight:700;margin:14px 0 12px;padding:0 4px}
+.tpl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px}
+.tpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;background:var(--surface);border-radius:12px;cursor:pointer;border:2px solid transparent}
+.tpl:hover{background:var(--surface-2)}
+.tpl.selected{background:var(--accent-bg);border-color:var(--accent)}
+.tpl-icon{width:40px;height:40px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:var(--shadow-1);display:flex;align-items:center;justify-content:center;font-weight:700}
+.tpl-name{font-size:11px;font-weight:500;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.preview-card{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border-radius:14px;margin-bottom:20px;box-shadow:var(--shadow-1)}
+.preview-icon{width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.preview-title{font-size:15px;font-weight:600}
+.preview-sub{font-size:13px;color:var(--ink-2)}
+.color-palette{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px 16px}
+.color-swatch{width:34px;height:34px;border-radius:10px;cursor:pointer;border:2px solid transparent}
+.color-swatch.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.link-add{color:var(--accent);font-size:14px;padding:8px 4px;margin-bottom:12px;text-align:left;display:block;background:transparent}
+.link-add:hover{text-decoration:underline}
+.custom-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.custom-field-row{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;align-items:center}
+.custom-field-row .input-field{margin-bottom:0}
+.urls-extra{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.url-row{display:flex;gap:6px;align-items:center}
+.url-row .input-field{flex:1;margin-bottom:0}
+.hibp-badge{padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.hibp-badge.pwned{background:var(--danger-bg);color:var(--danger)}
+.hibp-badge.safe{background:var(--success-bg);color:var(--success)}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.history-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface-2);border-radius:8px;font-family:monospace;font-size:13px;color:var(--ink)}
+.history-date{color:var(--ink-2);font-size:11px}
+.history-item button{margin-left:auto;color:var(--accent);font-size:12px;padding:4px 8px}
+.totp-preview{background:var(--surface);border-radius:14px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-1)}
+.totp-code{flex:1;font-family:monospace;font-size:24px;font-weight:600;color:var(--accent);letter-spacing:4px}
+.totp-time{font-size:14px;color:var(--ink-2);font-weight:600}
+.seed-words-header{display:flex;align-items:center;justify-content:space-between;padding:4px;font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.chip-mini{padding:4px 12px;background:var(--accent-bg);color:var(--accent);border-radius:12px;font-size:12px;font-weight:600}
+.seed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+@media (max-width:480px){.seed-grid{grid-template-columns:repeat(2,1fr)}}
+.seed-word-input{position:relative;background:var(--surface);border-radius:10px;border:1.5px solid var(--border)}
+.seed-word-input:focus-within{border-color:var(--accent)}
+.seed-word-input.invalid{border-color:var(--danger);background:var(--danger-bg)}
+.seed-word-input input{width:100%;padding:10px 10px 10px 32px;background:transparent;border:none;outline:none;font-family:monospace;font-size:13px;color:var(--ink)}
+.seed-word-input .idx{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ink-3);font-weight:600}
+.bip39-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-2);z-index:100;max-height:200px;overflow-y:auto;margin-top:2px}
+.bip39-option{padding:8px 12px;cursor:pointer;font-family:monospace;font-size:13px;color:var(--ink)}
+.bip39-option:hover,.bip39-option.active{background:var(--accent-bg);color:var(--accent)}
+.seed-validation{padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.seed-validation.invalid{background:var(--danger-bg);color:var(--danger)}
+.seed-validation.valid{background:var(--success-bg);color:var(--success)}
+.seed-validation:empty{display:none}
+.view-preview{display:flex;align-items:center;gap:14px;padding:20px;background:var(--surface);border-radius:20px;margin-bottom:16px;box-shadow:var(--shadow-2)}
+.view-field{padding:14px 16px;background:var(--surface);border-radius:14px;margin-bottom:8px;box-shadow:var(--shadow-1)}
+.view-label{font-size:12px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.view-value{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;word-break:break-all}
+.view-value .val{flex:1;min-width:0}
+.view-value.secret .val{font-family:monospace;letter-spacing:2px}
+.va{display:flex;gap:4px}
+.view-note{background:var(--bg);padding:14px;border-radius:12px;white-space:pre-wrap;font-size:14px;line-height:1.6;margin-top:6px}
+.gen-output-row{display:flex;align-items:center;gap:6px;padding:14px;background:var(--surface-2);border-radius:14px;margin-bottom:20px}
+.gen-output{flex:1;font-family:monospace;font-size:14px;word-break:break-all;min-height:22px}
+.len-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;color:var(--ink-2)}
+input[type="range"]{width:100%;-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;margin-bottom:20px}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--accent);border-radius:50%}
+.check{display:flex;align-items:center;gap:10px;padding:10px 4px;font-size:15px;cursor:pointer;justify-content:flex-start}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.kbd-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--border);font-size:14px}
+.kbd-row kbd{padding:3px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;font-family:monospace;font-size:12px;margin-left:4px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:14px;z-index:100;box-shadow:var(--shadow-2);max-width:90vw}
+.snackbar{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 12px 12px 20px;border-radius:14px;display:flex;align-items:center;gap:8px;z-index:90;box-shadow:var(--shadow-2);max-width:90vw}
+.snackbar-btn{color:var(--accent-2);font-weight:700;padding:6px 12px;font-size:14px;letter-spacing:.5px}
+.fab{position:fixed;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(124,58,237,.35);z-index:25;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),background .15s}
+.fab.open{transform:rotate(45deg);background:var(--danger)}
+.fab-menu{position:fixed;right:20px;bottom:calc(158px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:26;align-items:flex-end}
+.fab-option{display:flex;align-items:center;gap:12px;background:transparent}
+.fab-label{background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:var(--shadow-2);white-space:nowrap}
+.fab-icon{width:44px;height:44px;border-radius:14px;box-shadow:var(--shadow-2);color:#fff}
+.fab-overlay{position:fixed;inset:0;background:rgba(30,27,46,.2);z-index:24}
+#btnFavView.on{color:var(--accent-2)}
+@media (min-width:640px){.content,.topbar,.filter-chips,.bulk-bar{max-width:640px;margin-left:auto;margin-right:auto}.modal-card{max-height:90vh;border-radius:20px;margin-top:40px;height:auto}}</style></head><body><section id="lockScreen" class="screen active">
+<div class="lock-wrap">
+<div class="lock-mascot" id="mascot"><svg viewBox="0 0 200 200" width="160" height="160">
+<path d="M55 60 L65 40 L75 60 Z" fill="#7c3aed"/><path d="M125 60 L135 40 L145 60 Z" fill="#7c3aed"/>
+<circle cx="100" cy="120" r="65" fill="#7c3aed"/><ellipse cx="100" cy="135" rx="30" ry="35" fill="#a78bfa" opacity=".4"/>
+<circle cx="75" cy="95" r="24" fill="#fff"/><circle cx="125" cy="95" r="24" fill="#fff"/>
+<circle class="owl-pupil left" cx="76" cy="97" r="11" fill="#1e1b2e"/><circle class="owl-pupil right" cx="126" cy="97" r="11" fill="#1e1b2e"/>
+<circle cx="79" cy="93" r="3.5" fill="#fff"/><circle cx="129" cy="93" r="3.5" fill="#fff"/>
+<path d="M92 115 L100 128 L108 115 Z" fill="#f59e0b"/>
+<circle class="owl-blush" cx="55" cy="115" r="8" fill="#ff9db8"/><circle class="owl-blush" cx="145" cy="115" r="8" fill="#ff9db8"/>
+<g class="owl-hand left"><ellipse cx="70" cy="100" rx="22" ry="18" fill="#7c3aed"/><ellipse cx="70" cy="100" rx="16" ry="12" fill="#a78bfa" opacity=".5"/></g>
+<g class="owl-hand right"><ellipse cx="130" cy="100" rx="22" ry="18" fill="#7c3aed"/><ellipse cx="130" cy="100" rx="16" ry="12" fill="#a78bfa" opacity=".5"/></g>
+</svg></div>
+<div class="lock-card">
+<div class="brand"><h1>Strix</h1><p class="tagline">Your personal digital keeper</p></div>
+<div id="setupBlock" class="hidden">
+<h2>Create your master password</h2>
+<p class="hint">This encrypts everything. It cannot be recovered.</p>
+<div class="input-field"><input type="password" id="setupPw1" placeholder="Master password (min 12)"/></div>
+<div class="strength-wrap"><div id="strengthBar"></div></div>
+<div id="strengthLabel" class="strength-label">Enter a password</div>
+<div id="strengthWarnings" class="strength-warnings"></div>
+<div class="input-field"><input type="password" id="setupPw2" placeholder="Confirm password"/></div>
+<div class="input-field"><input type="text" id="setupHint" placeholder="Optional hint (not encrypted)"/></div>
+<button id="btnCreateVault" class="btn-primary">Create my vault</button>
+</div>
+<div id="unlockBlock" class="hidden">
+<h2>Welcome back</h2>
+<p class="hint">Enter your master password to unlock</p>
+<div class="input-field"><input type="password" id="unlockPw" placeholder="Master password"/></div>
+<div id="hintDisplay" class="hint-display hidden"></div>
+<button id="btnUnlock" class="btn-primary">Unlock</button>
+<div id="unlockProgress" class="unlock-progress hidden">Deriving key...</div>
+<div class="danger-zone"><button id="btnWipe" class="link-danger">Forgot? Reset everything</button></div>
+</div>
+<div id="lockError" class="err hidden"></div>
+</div>
+</div>
+</section>
+
+<section id="appScreen" class="screen">
+<div id="page-home" class="page active">
+<header class="topbar">
+<div class="greeting"><div class="greeting-label">Hello,</div><div class="greeting-name">Guardian</div></div>
+<button id="btnProfile" class="avatar-btn"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span></button>
+</header>
+<main class="content">
+<div class="hero-card">
+<div class="hero-top"><div class="hero-label">Total secured</div><button class="hero-eye" id="btnHeroToggle"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></span></button></div>
+<div class="hero-value" id="heroCount">0</div>
+<div class="hero-sub">items in your vault</div>
+<div class="hero-mini-stats">
+<div class="mini-stat"><div class="mini-dot"></div><div><div class="mini-num" id="miniPw">0</div><div class="mini-label">Passwords</div></div></div>
+<div class="mini-stat"><div class="mini-dot"></div><div><div class="mini-num" id="miniSeed">0</div><div class="mini-label">Seeds</div></div></div>
+<div class="mini-stat"><div class="mini-dot"></div><div><div class="mini-num" id="miniNote">0</div><div class="mini-label">Notes</div></div></div>
+</div>
+</div>
+<div class="quick-actions">
+<button class="qa-card qa-pw" data-add="password"><div class="qa-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg></span></div><span>Password</span></button>
+<button class="qa-card qa-seed" data-add="seed"><div class="qa-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3Z"/></svg></span></div><span>Seed phrase</span></button>
+<button class="qa-card qa-note" data-add="note"><div class="qa-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span></div><span>Secure note</span></button>
+</div>
+<div class="search-pill"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input type="text" id="searchInput" placeholder="Search (type:seed, category:Personal)"/></div>
+<div id="favSection" class="hidden">
+<div class="section-header"><div class="section-title"><span class="icon-sm" style="color:var(--accent-2)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Favorites</div></div>
+<div id="favList" class="entry-list"></div>
+</div>
+<div id="recentSection" class="hidden">
+<div class="section-header"><div class="section-title">Recent</div></div>
+<div id="recentList" class="entry-list"></div>
+</div>
+<div id="homeEmpty" class="empty hidden"><h3>Your nest is empty</h3><p>Tap a quick action to add your first entry</p></div>
+</main>
+</div>
+
+<div id="page-vault" class="page">
+<header class="topbar">
+<div class="page-title">Vault</div>
+<button id="btnBulk" class="icon-btn"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></button>
+</header>
+<div class="filter-chips">
+<button class="fchip active" data-filter="all">All</button>
+<button class="fchip" data-filter="favorites">Favorites</button>
+<button class="fchip" data-filter="password">Passwords</button>
+<button class="fchip" data-filter="seed">Seeds</button>
+<button class="fchip" data-filter="note">Notes</button>
+<button class="fchip" data-filter="Personal">Personal</button>
+<button class="fchip" data-filter="Work">Work</button>
+<button class="fchip" data-filter="trash">Trash</button>
+</div>
+<div id="bulkBar" class="bulk-bar hidden">
+<button class="icon-btn" id="btnBulkCancel"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button>
+<span id="bulkCount">0 selected</span>
+<div style="display:flex;gap:4px;">
+<button class="icon-btn" id="btnBulkFav"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span></button>
+<button class="icon-btn" id="btnBulkDelete"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span></button>
+</div>
+</div>
+<main class="content">
+<div class="search-pill"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input type="text" id="vaultSearch" placeholder="Search"/></div>
+<div id="entryList" class="entry-list"></div>
+<div id="emptyState" class="empty hidden"><p>Nothing here yet</p></div>
+</main>
+</div>
+
+<div id="page-insights" class="page">
+<header class="topbar"><div class="page-title">Insights</div></header>
+<main class="content">
+<div class="section-title" style="margin-bottom:10px;">Overview</div>
+<div class="stat-grid">
+<div class="stat-card"><div class="stat-value" id="insTotal">0</div><div class="stat-label">Total</div></div>
+<div class="stat-card"><div class="stat-value" id="insPw">0</div><div class="stat-label">Passwords</div></div>
+<div class="stat-card"><div class="stat-value" id="insSeed">0</div><div class="stat-label">Seeds</div></div>
+<div class="stat-card"><div class="stat-value" id="insNote">0</div><div class="stat-label">Notes</div></div>
+</div>
+<div class="section-title">Security check</div>
+<div class="alert-card danger"><div class="alert-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span></div><div><div class="alert-value" id="insWeak">0</div><div class="alert-label">Weak passwords</div></div></div>
+<div class="alert-card warn"><div class="alert-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span></div><div><div class="alert-value" id="insReused">0</div><div class="alert-label">Reused passwords</div></div></div>
+<div class="alert-card purple"><div class="alert-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div><div><div class="alert-value" id="insOld">0</div><div class="alert-label">Old passwords (>1yr)</div></div></div>
+<div class="alert-card ok"><div class="alert-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></div><div><div class="alert-value" id="insStrong">0</div><div class="alert-label">Strong passwords</div></div></div>
+<div class="alert-card danger hidden" id="cardBreached"><div class="alert-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span></div><div><div class="alert-value" id="insBreached">0</div><div class="alert-label">Breached passwords</div></div></div>
+<button class="btn-secondary" id="btnRunBreachCheck">Run HIBP breach check</button>
+<div class="section-title">By category</div>
+<div class="breakdown" id="insCategories"></div>
+<div class="section-title">Weak passwords</div>
+<div id="weakList" class="entry-list"></div>
+<div class="section-title">Reused passwords</div>
+<div id="reusedList" class="entry-list"></div>
+<div class="section-title">Old passwords</div>
+<div id="oldList" class="entry-list"></div>
+</main>
+</div>
+
+<div id="page-settings" class="page">
+<header class="topbar"><div class="page-title">Settings</div></header>
+<main class="content">
+<div class="settings-group"><div class="settings-label">Appearance</div>
+<div class="settings-row">
+<div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span></div>
+<div class="settings-title">Theme</div>
+<div class="theme-switch"><button class="theme-opt" data-theme-choice="light"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span></button><button class="theme-opt" data-theme-choice="dark"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></span></button><button class="theme-opt" data-theme-choice="auto"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg></span></button></div>
+</div></div>
+<div class="settings-group"><div class="settings-label">Security</div>
+<button class="settings-row" data-action="changepw"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span></div><div class="settings-title">Change master password</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="reveal-timeout"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></span></div><div class="settings-title">Password reveal timeout</div><div class="settings-value" id="revealTimeoutLabel">15s</div></button>
+</div>
+<div class="settings-group"><div class="settings-label">Data</div>
+<button class="settings-row" data-action="export"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span></div><div class="settings-title">Export encrypted backup</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="exportcsv"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg></span></div><div class="settings-title">Export as CSV (plain)</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="import"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span></div><div class="settings-title">Import backup (JSON)</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="importcsv"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg></span></div><div class="settings-title">Import CSV</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="emptytrash"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span></div><div class="settings-title">Empty trash</div><div class="settings-value" id="trashLabel">0</div></button>
+</div>
+<div class="settings-group"><div class="settings-label">App</div>
+<button class="settings-row" data-action="shortcuts"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg></span></div><div class="settings-title">Keyboard shortcuts</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+<button class="settings-row" data-action="about"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span></div><div class="settings-title">About Strix</div><div class="settings-value">v3.0</div></button>
+<button class="settings-row danger" data-action="lock"><div class="settings-icon"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg></span></div><div class="settings-title">Lock vault</div><div class="chev"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></div></button>
+</div>
+</main>
+</div>
+
+<nav class="bottom-nav">
+<button class="nav-item active" data-page="home"><span class="icon-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg></span><span>Home</span></button>
+<button class="nav-item" data-page="vault"><span class="icon-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><circle cx="10" cy="12" r="3"/><path d="M17 12h1"/></svg></span><span>Vault</span></button>
+<button class="nav-item" data-page="insights"><span class="icon-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14V9M12 17V5M17 17v-7"/></svg></span><span>Insights</span></button>
+<button class="nav-item" data-page="settings"><span class="icon-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span><span>Settings</span></button>
+</nav>
+
+<div id="fabMenu" class="fab-menu hidden">
+<button class="fab-option" data-add="note"><span class="fab-label">Secure note</span><div class="fab-icon" style="background:#059669"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span></div></button>
+<button class="fab-option" data-add="seed"><span class="fab-label">Seed phrase</span><div class="fab-icon" style="background:#f59e0b"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3Z"/></svg></span></div></button>
+<button class="fab-option" data-add="password"><span class="fab-label">Password</span><div class="fab-icon" style="background:#7c3aed"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg></span></div></button>
+</div>
+<button id="fab" class="fab"><span class="icon-lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span></button>
+<div id="fabOverlay" class="fab-overlay hidden"></div>
+<div id="snackbar" class="snackbar hidden"><span id="snackbarMsg"></span><button class="snackbar-btn" id="snackbarAction">UNDO</button></div>
+</section>
+
+<div id="passwordModal" class="modal hidden"><div class="modal-card">
+<div class="modal-header"><button class="icon-btn" data-close="passwordModal"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span></button><div class="modal-title" id="pwModalTitle">Add password</div><button class="text-btn" id="btnSavePassword">Save</button></div>
+<form id="passwordForm" class="modal-body">
+<input type="hidden" id="pwEntryId"/>
+<input type="hidden" id="pwCardColor" value=""/>
+<div class="form-section">Quick templates</div>
+<div class="tpl-grid" id="siteTplGrid"></div>
+<div class="preview-card">
+<div class="preview-icon" id="pwPreviewIcon">?</div>
+<div><div class="preview-title" id="pwPreviewTitle">New entry</div><div class="preview-sub" id="pwPreviewSub">Enter details</div></div>
+</div>
+<div class="form-section">Details</div>
+<div class="input-field"><input type="text" id="pwTitle" placeholder="Name *" required/></div>
+<div class="input-field"><input type="url" id="pwUrl" placeholder="Website URL" inputmode="url"/></div>
+<div class="urls-extra" id="pwUrlsExtra"></div>
+<button type="button" class="link-add" id="btnAddUrl">+ Add another URL</button>
+<div class="form-row">
+<div class="input-field"><input type="text" id="pwUsername" placeholder="Username / email" autocapitalize="off"/></div>
+<div class="input-field"><select id="pwCategory"><option>Personal</option><option>Work</option><option>Finance</option><option>Social</option><option>Other</option></select></div>
+</div>
+<div class="input-field with-actions">
+<input type="password" id="pwPassword" placeholder="Password *"/>
+<div class="input-actions"><button type="button" class="ib-mini" id="btnTogglePw"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></span></button><button type="button" class="ib-mini" id="btnGenPw"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span></button></div>
+</div>
+<div class="strength-wrap"><div id="pwStrengthBar"></div></div>
+<div id="pwStrengthLabel" class="strength-label"></div>
+<div id="pwHibpBadge" class="hibp-badge hidden"></div>
+<div class="form-section">Two-factor (TOTP)</div>
+<div class="input-field with-actions"><input type="text" id="pwTotpSecret" placeholder="TOTP secret or otpauth:// URI" autocapitalize="off"/><div class="input-actions"><button type="button" class="ib-mini" id="btnPasteTotp"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button></div></div>
+<div id="pwTotpPreview" class="totp-preview hidden"></div>
+<div class="form-section">Custom fields</div>
+<div id="pwCustomFields" class="custom-fields"></div>
+<button type="button" class="link-add" id="btnAddCustomField">+ Add custom field</button>
+<div class="form-section">Card color</div>
+<div class="color-palette" id="pwColorPalette"></div>
+<div class="input-field"><input type="text" id="pwTags" placeholder="Tags (comma separated)"/></div>
+<div class="input-field"><textarea id="pwNotes" rows="3" placeholder="Notes"></textarea></div>
+<div id="pwHistoryBlock" class="hidden">
+<div class="form-section">Password history</div>
+<div id="pwHistoryList" class="history-list"></div>
+</div>
+<button type="button" id="btnDeletePassword" class="btn-danger hidden">Move to trash</button>
+</form>
+</div></div>
+
+<div id="seedModal" class="modal hidden"><div class="modal-card">
+<div class="modal-header"><button class="icon-btn" data-close="seedModal"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span></button><div class="modal-title" id="seedModalTitle">Add seed phrase</div><button class="text-btn" id="btnSaveSeed">Save</button></div>
+<form id="seedForm" class="modal-body">
+<input type="hidden" id="seedEntryId"/>
+<input type="hidden" id="seedCardColor" value=""/>
+<div class="form-section">Wallet templates</div>
+<div class="tpl-grid" id="walletTplGrid"></div>
+<div class="preview-card">
+<div class="preview-icon" id="seedPreviewIcon" style="background:#f59e0b"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3Z"/></svg></span></div>
+<div><div class="preview-title" id="seedPreviewTitle">New wallet</div><div class="preview-sub" id="seedPreviewSub">Enter details</div></div>
+</div>
+<div class="input-field"><input type="text" id="seedTitle" placeholder="Wallet name *" required/></div>
+<div class="form-row">
+<div class="input-field"><input type="text" id="seedNetwork" placeholder="Network / coin"/></div>
+<div class="input-field"><select id="seedCategory"><option>EVM</option><option>Bitcoin</option><option>Solana</option><option>Cosmos</option><option>Multi-chain</option><option>Other</option></select></div>
+</div>
+<div class="input-field"><select id="seedLength"><option value="12" selected>12 words</option><option value="15">15</option><option value="18">18</option><option value="21">21</option><option value="24">24</option></select></div>
+<div class="seed-words-header"><span>Seed words (BIP-39 autocomplete)</span><button type="button" class="chip-mini" id="btnPasteSeed">Paste all</button></div>
+<div class="seed-grid" id="seedWordsGrid"></div>
+<div id="seedValidation" class="seed-validation"></div>
+<div class="input-field with-actions"><input type="password" id="seedPassphrase" placeholder="Optional BIP-39 passphrase"/><div class="input-actions"><button type="button" class="ib-mini" id="btnToggleSeedPass"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></span></button></div></div>
+<div class="input-field"><input type="text" id="seedDerivation" placeholder="Derivation path (optional)"/></div>
+<div class="form-section">Card color</div>
+<div class="color-palette" id="seedColorPalette"></div>
+<div class="input-field"><input type="text" id="seedTags" placeholder="Tags"/></div>
+<div class="input-field"><textarea id="seedNotes" rows="3" placeholder="Notes"></textarea></div>
+<button type="button" id="btnDeleteSeed" class="btn-danger hidden">Move to trash</button>
+</form>
+</div></div>
+
+<div id="noteModal" class="modal hidden"><div class="modal-card">
+<div class="modal-header"><button class="icon-btn" data-close="noteModal"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span></button><div class="modal-title" id="noteModalTitle">Add secure note</div><button class="text-btn" id="btnSaveNote">Save</button></div>
+<form id="noteForm" class="modal-body">
+<input type="hidden" id="noteEntryId"/>
+<input type="hidden" id="noteCardColor" value=""/>
+<div class="preview-card">
+<div class="preview-icon" id="notePreviewIcon" style="background:#059669"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span></div>
+<div><div class="preview-title" id="notePreviewTitle">New note</div><div class="preview-sub">Encrypted note</div></div>
+</div>
+<div class="input-field"><input type="text" id="noteTitle" placeholder="Title *" required/></div>
+<div class="input-field"><select id="noteCategory"><option>Personal</option><option>Financial</option><option>Medical</option><option>Legal</option><option>Work</option><option>Other</option></select></div>
+<div class="input-field"><textarea id="noteContent" rows="10" placeholder="Content" required></textarea></div>
+<div class="form-section">Card color</div>
+<div class="color-palette" id="noteColorPalette"></div>
+<div class="input-field"><input type="text" id="noteTags" placeholder="Tags"/></div>
+<button type="button" id="btnDeleteNote" class="btn-danger hidden">Move to trash</button>
+</form>
+</div></div>
+
+<div id="viewModal" class="modal hidden"><div class="modal-card">
+<div class="modal-header"><button class="icon-btn" id="btnCloseView"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span></button><div class="modal-title">Details</div><button class="icon-btn" id="btnFavView"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span></button><button class="text-btn" id="btnEditFromView">Edit</button></div>
+<div class="modal-body" id="viewBody"></div>
+</div></div>
+
+<div id="genModal" class="modal hidden"><div class="modal-card small">
+<div class="modal-header"><button class="icon-btn" id="btnCloseGen"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button><div class="modal-title">Password generator</div><button class="text-btn" id="btnUseGen">Use</button></div>
+<div class="modal-body">
+<div class="gen-output-row">
+<div id="genOutput" class="gen-output"></div>
+<button class="ib-mini" id="btnCopyGen"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span></button>
+<button class="ib-mini" id="btnRegen"><span class="icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span></button>
+</div>
+<div class="len-row"><span>Length</span><span id="lenLabel" style="color:#7c3aed;font-weight:600;">20</span></div>
+<input type="range" id="genLen" min="8" max="64" value="20"/>
+<label class="check"><input type="checkbox" id="genUpper" checked/> Uppercase</label>
+<label class="check"><input type="checkbox" id="genLower" checked/> Lowercase</label>
+<label class="check"><input type="checkbox" id="genNum" checked/> Numbers</label>
+<label class="check"><input type="checkbox" id="genSym" checked/> Symbols</label>
+</div>
+</div></div>
+
+<div id="shortcutsModal" class="modal hidden"><div class="modal-card small">
+<div class="modal-header"><button class="icon-btn" data-close="shortcutsModal"><span class="icon-md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></button><div class="modal-title">Keyboard shortcuts</div><span></span></div>
+<div class="modal-body">
+<div class="kbd-row"><span>Focus search</span><kbd>/</kbd></div>
+<div class="kbd-row"><span>New password</span><kbd>N</kbd></div>
+<div class="kbd-row"><span>New seed phrase</span><kbd>Shift+N</kbd></div>
+<div class="kbd-row"><span>New note</span><kbd>Ctrl+N</kbd></div>
+<div class="kbd-row"><span>Lock vault</span><kbd>Ctrl+L</kbd></div>
+<div class="kbd-row"><span>Password generator</span><kbd>G</kbd></div>
+<div class="kbd-row"><span>Home / Vault / Insights / Settings</span><kbd>1/2/3/4</kbd></div>
+<div class="kbd-row"><span>Close modal</span><kbd>Esc</kbd></div>
+</div>
+</div></div>
+
+<div id="toast" class="toast hidden"></div><script>
+const ICONS={"lock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"10\" width=\"16\" height=\"11\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4\"/></svg>", "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2 4 5v6c0 5 3.5 9.5 8 11 4.5-1.5 8-6 8-11V5l-8-3Z\"/></svg>", "note": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 2v6h6\"/><path d=\"M8 13h8M8 17h5\"/></svg>", "search": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z\"/></svg>", "vault": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"3\"/><path d=\"M17 12h1\"/></svg>", "chart": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 14V9M12 17V5M17 17v-7\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z\"/></svg>", "star": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>", "star-outline": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/></svg>", "eye": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "copy": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/></svg>", "refresh": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"23 4 23 10 17 10\"/><polyline points=\"1 20 1 14 7 14\"/><path d=\"M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z\"/></svg>", "auto": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18\"/></svg>", "warning": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z\"/><path d=\"M12 9v4M12 17h.01\"/></svg>", "repeat": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/></svg>", "check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>", "plus": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/></svg>", "arrow-left": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"19\" y1=\"12\" x2=\"5\" y2=\"12\"/><polyline points=\"12 19 5 12 12 5\"/></svg>", "chevron-right": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"9 18 15 12 9 6\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>", "trash": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg>", "download": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>", "upload": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"15\"/></svg>", "info": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\"/></svg>", "key": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>", "keyboard": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12\"/></svg>", "select": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 11 3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/></svg>", "file": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><polyline points=\"14 2 14 8 20 8\"/></svg>"};
+const BIP39=["abandon", "ability", "able", "about", "above", "absent", "absorb", "abstract", "absurd", "abuse", "access", "accident", "account", "accuse", "achieve", "acid", "acoustic", "acquire", "across", "act", "action", "actor", "actress", "actual", "adapt", "add", "addict", "address", "adjust", "admit", "adult", "advance", "advice", "aerobic", "affair", "afford", "afraid", "again", "age", "agent", "agree", "ahead", "aim", "air", "airport", "aisle", "alarm", "album", "alcohol", "alert", "alien", "all", "alley", "allow", "almost", "alone", "alpha", "already", "also", "alter", "always", "amateur", "amazing", "among", "amount", "amused", "analyst", "anchor", "ancient", "anger", "angle", "angry", "animal", "ankle", "announce", "annual", "another", "answer", "antenna", "antique", "anxiety", "any", "apart", "apology", "appear", "apple", "approve", "april", "arch", "arctic", "area", "arena", "argue", "arm", "armed", "armor", "army", "around", "arrange", "arrest", "arrive", "arrow", "art", "artefact", "artist", "artwork", "ask", "aspect", "assault", "asset", "assist", "assume", "asthma", "athlete", "atom", "attack", "attend", "attitude", "attract", "auction", "audit", "august", "aunt", "author", "auto", "autumn", "average", "avocado", "avoid", "awake", "aware", "away", "awesome", "awful", "awkward", "axis", "baby", "bachelor", "bacon", "badge", "bag", "balance", "balcony", "ball", "bamboo", "banana", "banner", "bar", "barely", "bargain", "barrel", "base", "basic", "basket", "battle", "beach", "bean", "beauty", "because", "become", "beef", "before", "begin", "behave", "behind", "believe", "below", "belt", "bench", "benefit", "best", "betray", "better", "between", "beyond", "bicycle", "bid", "bike", "bind", "biology", "bird", "birth", "bitter", "black", "blade", "blame", "blanket", "blast", "bleak", "bless", "blind", "blood", "blossom", "blouse", "blue", "blur", "blush", "board", "boat", "body", "boil", "bomb", "bone", "bonus", "book", "boost", "border", "boring", "borrow", "boss", "bottom", "bounce", "box", "boy", "bracket", "brain", "brand", "brass", "brave", "bread", "breeze", "brick", "bridge", "brief", "bright", "bring", "brisk", "broccoli", "broken", "bronze", "broom", "brother", "brown", "brush", "bubble", "buddy", "budget", "buffalo", "build", "bulb", "bulk", "bullet", "bundle", "bunker", "burden", "burger", "burst", "bus", "business", "busy", "butter", "buyer", "buzz", "cabbage", "cabin", "cable", "cactus", "cage", "cake", "call", "calm", "camera", "camp", "can", "canal", "cancel", "candy", "cannon", "canoe", "canvas", "canyon", "capable", "capital", "captain", "car", "carbon", "card", "cargo", "carpet", "carry", "cart", "case", "cash", "casino", "castle", "casual", "cat", "catalog", "catch", "category", "cattle", "caught", "cause", "caution", "cave", "ceiling", "celery", "cement", "census", "century", "cereal", "certain", "chair", "chalk", "champion", "change", "chaos", "chapter", "charge", "chase", "chat", "cheap", "check", "cheese", "chef", "cherry", "chest", "chicken", "chief", "child", "chimney", "choice", "choose", "chronic", "chuckle", "chunk", "churn", "cigar", "cinnamon", "circle", "citizen", "city", "civil", "claim", "clap", "clarify", "claw", "clay", "clean", "clerk", "clever", "click", "client", "cliff", "climb", "clinic", "clip", "clock", "clog", "close", "cloth", "cloud", "clown", "club", "clump", "cluster", "clutch", "coach", "coast", "coconut", "code", "coffee", "coil", "coin", "collect", "color", "column", "combine", "come", "comfort", "comic", "common", "company", "concert", "conduct", "confirm", "congress", "connect", "consider", "control", "convince", "cook", "cool", "copper", "copy", "coral", "core", "corn", "correct", "cost", "cotton", "couch", "country", "couple", "course", "cousin", "cover", "coyote", "crack", "cradle", "craft", "cram", "crane", "crash", "crater", "crawl", "crazy", "cream", "credit", "creek", "crew", "cricket", "crime", "crisp", "critic", "crop", "cross", "crouch", "crowd", "crucial", "cruel", "cruise", "crumble", "crunch", "crush", "cry", "crystal", "cube", "culture", "cup", "cupboard", "curious", "current", "curtain", "curve", "cushion", "custom", "cute", "cycle", "dad", "damage", "damp", "dance", "danger", "daring", "dash", "daughter", "dawn", "day", "deal", "debate", "debris", "decade", "december", "decide", "decline", "decorate", "decrease", "deer", "defense", "define", "defy", "degree", "delay", "deliver", "demand", "demise", "denial", "dentist", "deny", "depart", "depend", "deposit", "depth", "deputy", "derive", "describe", "desert", "design", "desk", "despair", "destroy", "detail", "detect", "develop", "device", "devote", "diagram", "dial", "diamond", "diary", "dice", "diesel", "diet", "differ", "digital", "dignity", "dilemma", "dinner", "dinosaur", "direct", "dirt", "disagree", "discover", "disease", "dish", "dismiss", "disorder", "display", "distance", "divert", "divide", "divorce", "dizzy", "doctor", "document", "dog", "doll", "dolphin", "domain", "donate", "donkey", "donor", "door", "dose", "double", "dove", "draft", "dragon", "drama", "drastic", "draw", "dream", "dress", "drift", "drill", "drink", "drip", "drive", "drop", "drum", "dry", "duck", "dumb", "dune", "during", "dust", "dutch", "duty", "dwarf", "dynamic", "eager", "eagle", "early", "earn", "earth", "easily", "east", "easy", "echo", "ecology", "economy", "edge", "edit", "educate", "effort", "egg", "eight", "either", "elbow", "elder", "electric", "elegant", "element", "elephant", "elevator", "elite", "else", "embark", "embody", "embrace", "emerge", "emotion", "employ", "empower", "empty", "enable", "enact", "end", "endless", "endorse", "enemy", "energy", "enforce", "engage", "engine", "enhance", "enjoy", "enlist", "enough", "enrich", "enroll", "ensure", "enter", "entire", "entry", "envelope", "episode", "equal", "equip", "era", "erase", "erode", "erosion", "error", "erupt", "escape", "essay", "essence", "estate", "eternal", "ethics", "evidence", "evil", "evoke", "evolve", "exact", "example", "excess", "exchange", "excite", "exclude", "excuse", "execute", "exercise", "exhaust", "exhibit", "exile", "exist", "exit", "exotic", "expand", "expect", "expire", "explain", "expose", "express", "extend", "extra", "eye", "eyebrow", "fabric", "face", "faculty", "fade", "faint", "faith", "fall", "false", "fame", "family", "famous", "fan", "fancy", "fantasy", "farm", "fashion", "fat", "fatal", "father", "fatigue", "fault", "favorite", "feature", "february", "federal", "fee", "feed", "feel", "female", "fence", "festival", "fetch", "fever", "few", "fiber", "fiction", "field", "figure", "file", "film", "filter", "final", "find", "fine", "finger", "finish", "fire", "firm", "first", "fiscal", "fish", "fit", "fitness", "fix", "flag", "flame", "flash", "flat", "flavor", "flee", "flight", "flip", "float", "flock", "floor", "flower", "fluid", "flush", "fly", "foam", "focus", "fog", "foil", "fold", "follow", "food", "foot", "force", "forest", "forget", "fork", "fortune", "forum", "forward", "fossil", "foster", "found", "fox", "fragile", "frame", "frequent", "fresh", "friend", "fringe", "frog", "front", "frost", "frown", "frozen", "fruit", "fuel", "fun", "funny", "furnace", "fury", "future", "gadget", "gain", "galaxy", "gallery", "game", "gap", "garage", "garbage", "garden", "garlic", "garment", "gas", "gasp", "gate", "gather", "gauge", "gaze", "general", "genius", "genre", "gentle", "genuine", "gesture", "ghost", "giant", "gift", "giggle", "ginger", "giraffe", "girl", "give", "glad", "glance", "glare", "glass", "glide", "glimpse", "globe", "gloom", "glory", "glove", "glow", "glue", "goat", "goddess", "gold", "good", "goose", "gorilla", "gospel", "gossip", "govern", "gown", "grab", "grace", "grain", "grant", "grape", "grass", "gravity", "great", "green", "grid", "grief", "grit", "grocery", "group", "grow", "grunt", "guard", "guess", "guide", "guilt", "guitar", "gun", "gym", "habit", "hair", "half", "hammer", "hamster", "hand", "happy", "harbor", "hard", "harsh", "harvest", "hat", "have", "hawk", "hazard", "head", "health", "heart", "heavy", "hedgehog", "height", "hello", "helmet", "help", "hen", "hero", "hidden", "high", "hill", "hint", "hip", "hire", "history", "hobby", "hockey", "hold", "hole", "holiday", "hollow", "home", "honey", "hood", "hope", "horn", "horror", "horse", "hospital", "host", "hotel", "hour", "hover", "hub", "huge", "human", "humble", "humor", "hundred", "hungry", "hunt", "hurdle", "hurry", "hurt", "husband", "hybrid", "ice", "icon", "idea", "identify", "idle", "ignore", "ill", "illegal", "illness", "image", "imitate", "immense", "immune", "impact", "impose", "improve", "impulse", "inch", "include", "income", "increase", "index", "indicate", "indoor", "industry", "infant", "inflict", "inform", "inhale", "inherit", "initial", "inject", "injury", "inmate", "inner", "innocent", "input", "inquiry", "insane", "insect", "inside", "inspire", "install", "intact", "interest", "into", "invest", "invite", "involve", "iron", "island", "isolate", "issue", "item", "ivory", "jacket", "jaguar", "jar", "jazz", "jealous", "jeans", "jelly", "jewel", "job", "join", "joke", "journey", "joy", "judge", "juice", "jump", "jungle", "junior", "junk", "just", "kangaroo", "keen", "keep", "ketchup", "key", "kick", "kid", "kidney", "kind", "kingdom", "kiss", "kit", "kitchen", "kite", "kitten", "kiwi", "knee", "knife", "knock", "know", "lab", "label", "labor", "ladder", "lady", "lake", "lamp", "language", "laptop", "large", "later", "latin", "laugh", "laundry", "lava", "law", "lawn", "lawsuit", "layer", "lazy", "leader", "leaf", "learn", "leave", "lecture", "left", "leg", "legal", "legend", "leisure", "lemon", "lend", "length", "lens", "leopard", "lesson", "letter", "level", "liar", "liberty", "library", "license", "life", "lift", "light", "like", "limb", "limit", "link", "lion", "liquid", "list", "little", "live", "lizard", "load", "loan", "lobster", "local", "lock", "logic", "lonely", "long", "loop", "lottery", "loud", "lounge", "love", "loyal", "lucky", "luggage", "lumber", "lunar", "lunch", "luxury", "lyrics", "machine", "mad", "magic", "magnet", "maid", "mail", "main", "major", "make", "mammal", "man", "manage", "mandate", "mango", "mansion", "manual", "maple", "marble", "march", "margin", "marine", "market", "marriage", "mask", "mass", "master", "match", "material", "math", "matrix", "matter", "maximum", "maze", "meadow", "mean", "measure", "meat", "mechanic", "medal", "media", "melody", "melt", "member", "memory", "mention", "menu", "mercy", "merge", "merit", "merry", "mesh", "message", "metal", "method", "middle", "midnight", "milk", "million", "mimic", "mind", "minimum", "minor", "minute", "miracle", "mirror", "misery", "miss", "mistake", "mix", "mixed", "mixture", "mobile", "model", "modify", "mom", "moment", "monitor", "monkey", "monster", "month", "moon", "moral", "more", "morning", "mosquito", "mother", "motion", "motor", "mountain", "mouse", "move", "movie", "much", "muffin", "mule", "multiply", "muscle", "museum", "mushroom", "music", "must", "mutual", "myself", "mystery", "myth", "naive", "name", "napkin", "narrow", "nasty", "nation", "nature", "near", "neck", "need", "negative", "neglect", "neither", "nephew", "nerve", "nest", "net", "network", "neutral", "never", "news", "next", "nice", "night", "noble", "noise", "nominee", "noodle", "normal", "north", "nose", "notable", "note", "nothing", "notice", "novel", "now", "nuclear", "number", "nurse", "nut", "oak", "obey", "object", "oblige", "obscure", "observe", "obtain", "obvious", "occur", "ocean", "october", "odor", "off", "offer", "office", "often", "oil", "okay", "old", "olive", "olympic", "omit", "once", "one", "onion", "online", "only", "open", "opera", "opinion", "oppose", "option", "orange", "orbit", "orchard", "order", "ordinary", "organ", "orient", "original", "orphan", "ostrich", "other", "outdoor", "outer", "output", "outside", "oval", "oven", "over", "own", "owner", "oxygen", "oyster", "ozone", "pact", "paddle", "page", "pair", "palace", "palm", "panda", "panel", "panic", "panther", "paper", "parade", "parent", "park", "parrot", "party", "pass", "patch", "path", "patient", "patrol", "pattern", "pause", "pave", "payment", "peace", "peanut", "pear", "peasant", "pelican", "pen", "penalty", "pencil", "people", "pepper", "perfect", "permit", "person", "pet", "phone", "photo", "phrase", "physical", "piano", "picnic", "picture", "piece", "pig", "pigeon", "pill", "pilot", "pink", "pioneer", "pipe", "pistol", "pitch", "pizza", "place", "planet", "plastic", "plate", "play", "please", "pledge", "pluck", "plug", "plunge", "poem", "poet", "point", "polar", "pole", "police", "pond", "pony", "pool", "popular", "portion", "position", "possible", "post", "potato", "pottery", "poverty", "powder", "power", "practice", "praise", "predict", "prefer", "prepare", "present", "pretty", "prevent", "price", "pride", "primary", "print", "priority", "prison", "private", "prize", "problem", "process", "produce", "profit", "program", "project", "promote", "proof", "property", "prosper", "protect", "proud", "provide", "public", "pudding", "pull", "pulp", "pulse", "pumpkin", "punch", "pupil", "puppy", "purchase", "purity", "purpose", "purse", "push", "put", "puzzle", "pyramid", "quality", "quantum", "quarter", "question", "quick", "quit", "quiz", "quote", "rabbit", "raccoon", "race", "rack", "radar", "radio", "rail", "rain", "raise", "rally", "ramp", "ranch", "random", "range", "rapid", "rare", "rate", "rather", "raven", "raw", "razor", "ready", "real", "reason", "rebel", "rebuild", "recall", "receive", "recipe", "record", "recycle", "reduce", "reflect", "reform", "refuse", "region", "regret", "regular", "reject", "relax", "release", "relief", "rely", "remain", "remember", "remind", "remove", "render", "renew", "rent", "reopen", "repair", "repeat", "replace", "report", "require", "rescue", "resemble", "resist", "resource", "response", "result", "retire", "retreat", "return", "reunion", "reveal", "review", "reward", "rhythm", "rib", "ribbon", "rice", "rich", "ride", "ridge", "rifle", "right", "rigid", "ring", "riot", "ripple", "risk", "ritual", "rival", "river", "road", "roast", "robot", "robust", "rocket", "romance", "roof", "rookie", "room", "rose", "rotate", "rough", "round", "route", "royal", "rubber", "rude", "rug", "rule", "run", "runway", "rural", "sad", "saddle", "sadness", "safe", "sail", "salad", "salmon", "salon", "salt", "salute", "same", "sample", "sand", "satisfy", "satoshi", "sauce", "sausage", "save", "say", "scale", "scan", "scare", "scatter", "scene", "scheme", "school", "science", "scissors", "scorpion", "scout", "scrap", "screen", "script", "scrub", "sea", "search", "season", "seat", "second", "secret", "section", "security", "seed", "seek", "segment", "select", "sell", "seminar", "senior", "sense", "sentence", "series", "service", "session", "settle", "setup", "seven", "shadow", "shaft", "shallow", "share", "shed", "shell", "sheriff", "shield", "shift", "shine", "ship", "shiver", "shock", "shoe", "shoot", "shop", "short", "shoulder", "shove", "shrimp", "shrug", "shuffle", "shy", "sibling", "sick", "side", "siege", "sight", "sign", "silent", "silk", "silly", "silver", "similar", "simple", "since", "sing", "siren", "sister", "situate", "six", "size", "skate", "sketch", "ski", "skill", "skin", "skirt", "skull", "slab", "slam", "sleep", "slender", "slice", "slide", "slight", "slim", "slogan", "slot", "slow", "slush", "small", "smart", "smile", "smoke", "smooth", "snack", "snake", "snap", "sniff", "snow", "soap", "soccer", "social", "sock", "soda", "soft", "solar", "soldier", "solid", "solution", "solve", "someone", "song", "soon", "sorry", "sort", "soul", "sound", "soup", "source", "south", "space", "spare", "spatial", "spawn", "speak", "special", "speed", "spell", "spend", "sphere", "spice", "spider", "spike", "spin", "spirit", "split", "spoil", "sponsor", "spoon", "sport", "spot", "spray", "spread", "spring", "spy", "square", "squeeze", "squirrel", "stable", "stadium", "staff", "stage", "stairs", "stamp", "stand", "start", "state", "stay", "steak", "steel", "stem", "step", "stereo", "stick", "still", "sting", "stock", "stomach", "stone", "stool", "story", "stove", "strategy", "street", "strike", "strong", "struggle", "student", "stuff", "stumble", "style", "subject", "submit", "subway", "success", "such", "sudden", "suffer", "sugar", "suggest", "suit", "summer", "sun", "sunny", "sunset", "super", "supply", "supreme", "sure", "surface", "surge", "surprise", "surround", "survey", "suspect", "sustain", "swallow", "swamp", "swap", "swarm", "swear", "sweet", "swift", "swim", "swing", "switch", "sword", "symbol", "symptom", "syrup", "system", "table", "tackle", "tag", "tail", "talent", "talk", "tank", "tape", "target", "task", "taste", "tattoo", "taxi", "teach", "team", "tell", "ten", "tenant", "tennis", "tent", "term", "test", "text", "thank", "that", "theme", "then", "theory", "there", "they", "thing", "this", "thought", "three", "thrive", "throw", "thumb", "thunder", "ticket", "tide", "tiger", "tilt", "timber", "time", "tiny", "tip", "tired", "tissue", "title", "toast", "tobacco", "today", "toddler", "toe", "together", "toilet", "token", "tomato", "tomorrow", "tone", "tongue", "tonight", "tool", "tooth", "top", "topic", "topple", "torch", "tornado", "tortoise", "toss", "total", "tourist", "toward", "tower", "town", "toy", "track", "trade", "traffic", "tragic", "train", "transfer", "trap", "trash", "travel", "tray", "treat", "tree", "trend", "trial", "tribe", "trick", "trigger", "trim", "trip", "trophy", "trouble", "truck", "true", "truly", "trumpet", "trust", "truth", "try", "tube", "tuition", "tumble", "tuna", "tunnel", "turkey", "turn", "turtle", "twelve", "twenty", "twice", "twin", "twist", "two", "type", "typical", "ugly", "umbrella", "unable", "unaware", "uncle", "uncover", "under", "undo", "unfair", "unfold", "unhappy", "uniform", "unique", "unit", "universe", "unknown", "unlock", "until", "unusual", "unveil", "update", "upgrade", "uphold", "upon", "upper", "upset", "urban", "urge", "usage", "use", "used", "useful", "useless", "usual", "utility", "vacant", "vacuum", "vague", "valid", "valley", "valve", "van", "vanish", "vapor", "various", "vast", "vault", "vehicle", "velvet", "vendor", "venture", "venue", "verb", "verify", "version", "very", "vessel", "veteran", "viable", "vibrant", "vicious", "victory", "video", "view", "village", "vintage", "violin", "virtual", "virus", "visa", "visit", "visual", "vital", "vivid", "vocal", "voice", "void", "volcano", "volume", "vote", "voyage", "wage", "wagon", "wait", "walk", "wall", "walnut", "want", "warfare", "warm", "warrior", "wash", "wasp", "waste", "water", "wave", "way", "wealth", "weapon", "wear", "weasel", "weather", "web", "wedding", "weekend", "weird", "welcome", "west", "wet", "whale", "what", "wheat", "wheel", "when", "where", "whip", "whisper", "wide", "width", "wife", "wild", "will", "win", "window", "wine", "wing", "wink", "winner", "winter", "wire", "wisdom", "wise", "wish", "witness", "wolf", "woman", "wonder", "wood", "wool", "word", "work", "world", "worry", "worth", "wrap", "wreck", "wrestle", "wrist", "write", "wrong", "yard", "year", "yellow", "you", "young", "youth", "zebra", "zero", "zone", "zoo"];
+(()=>{"use strict";
+const SITES=[{k:"google.com",n:"Google",bg:"#fff",l:"G",fg:"#4285F4"},{k:"gmail.com",n:"Gmail",bg:"#fff",l:"G",fg:"#EA4335"},{k:"apple.com",n:"Apple",bg:"#000",l:"A",fg:"#fff"},{k:"microsoft.com",n:"Microsoft",bg:"#fff",l:"M",fg:"#F25022"},{k:"outlook.com",n:"Outlook",bg:"#0072C6",l:"O",fg:"#fff"},{k:"facebook.com",n:"Facebook",bg:"#1877F2",l:"f",fg:"#fff"},{k:"instagram.com",n:"Instagram",bg:"#E4405F",l:"IG",fg:"#fff"},{k:"x.com",n:"X",bg:"#000",l:"X",fg:"#fff"},{k:"linkedin.com",n:"LinkedIn",bg:"#0A66C2",l:"in",fg:"#fff"},{k:"github.com",n:"GitHub",bg:"#181717",l:"GH",fg:"#fff"},{k:"amazon.com",n:"Amazon",bg:"#232F3E",l:"a",fg:"#FF9900"},{k:"netflix.com",n:"Netflix",bg:"#000",l:"N",fg:"#E50914"},{k:"youtube.com",n:"YouTube",bg:"#fff",l:"YT",fg:"#FF0000"},{k:"spotify.com",n:"Spotify",bg:"#1DB954",l:"S",fg:"#fff"},{k:"paypal.com",n:"PayPal",bg:"#fff",l:"P",fg:"#003087"},{k:"dropbox.com",n:"Dropbox",bg:"#0061FF",l:"D",fg:"#fff"},{k:"slack.com",n:"Slack",bg:"#4A154B",l:"S",fg:"#ECB22E"},{k:"discord.com",n:"Discord",bg:"#5865F2",l:"D",fg:"#fff"},{k:"reddit.com",n:"Reddit",bg:"#FF4500",l:"R",fg:"#fff"},{k:"twitch.tv",n:"Twitch",bg:"#9146FF",l:"T",fg:"#fff"}];
+const WALLETS=[{k:"metamask",n:"MetaMask",c:"#F6851B",l:"M"},{k:"trustwallet",n:"Trust",c:"#3375BB",l:"TW"},{k:"ledger",n:"Ledger",c:"#37474F",l:"L"},{k:"trezor",n:"Trezor",c:"#37474F",l:"T"},{k:"phantom",n:"Phantom",c:"#AB47BC",l:"P"},{k:"coinbase",n:"Coinbase",c:"#1E88E5",l:"C"},{k:"exodus",n:"Exodus",c:"#37474F",l:"E"},{k:"bitcoincore",n:"Bitcoin",c:"#F7931A",l:"BC"},{k:"keplr",n:"Keplr",c:"#37474F",l:"K"},{k:"other",n:"Other",c:"#7c3aed",l:"O"}];
+const COLORS=["#7c3aed","#059669","#f59e0b","#dc2626","#0284c7","#c026d3","#0d9488","#475569","#db2777","#0891b2","#ca8a04","#6d28d9"];
+
+function ltr(l,bg,fg){return '<svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="'+bg+'"/><text x="20" y="27" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" fill="'+fg+'">'+l.toUpperCase()+'</text></svg>';}
+function multi(l,bg,fg){return '<svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="'+bg+'"/><text x="20" y="26" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle" fill="'+fg+'">'+l.toUpperCase()+'</text></svg>';}
+function siteLogo(s){return s.l.length<=1?ltr(s.l,s.bg,s.fg):multi(s.l,s.bg,s.fg);}
+function walletLogo(k){const w=WALLETS.find(x=>x.k===k);if(!w)return ltr("W","#7c3aed","#fff");return w.l.length===1?ltr(w.l,w.c,"#fff"):multi(w.l,w.c,"#fff");}
+function iconTile(bg,iconKey){return '<div style="background:'+bg+';width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;"><div style="width:60%;height:60%;">'+ICONS[iconKey]+'</div></div>';}
+function hashColor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return COLORS[h%COLORS.length];}
+function initial(n){return((n||"?").trim()[0]||"?").toUpperCase();}
+function hostOf(s){if(!s)return "";let x=String(s).trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"");return x.split("/")[0].split("?")[0].split("#")[0];}
+function resolveSite(title,url){const h=hostOf(url)||hostOf(title);if(h){const s=SITES.find(x=>x.k===h);if(s)return {logo:siteLogo(s),bg:s.bg,name:s.n,host:h};const parts=h.split(".");for(let i=0;i<parts.length-1;i++){const c=parts.slice(i).join(".");const s2=SITES.find(x=>x.k===c);if(s2)return {logo:siteLogo(s2),bg:s2.bg,name:s2.n,host:c};}}const t=(title||"").toLowerCase().trim();const name=h||t||"entry";const c=hashColor(name);return{logo:ltr(initial(name),c,"#fff"),bg:c,name:name,host:name};}
+function resolveEntry(e){if(!e)return{bg:"#94a3b8",logo:ltr("?","#94a3b8","#fff")};if(e.type==="seed"){if(e.walletTemplate){const w=WALLETS.find(x=>x.k===e.walletTemplate);if(w)return{bg:e.cardColor||w.c,logo:walletLogo(e.walletTemplate),name:w.n};}const bg=e.cardColor||"#f59e0b";return{bg,logo:iconTile(bg,"shield"),name:"Wallet"};}if(e.type==="note"){const bg=e.cardColor||"#059669";return{bg,logo:iconTile(bg,"note")};}const r=resolveSite(e.title,e.url);return{bg:e.cardColor||r.bg,logo:r.logo,host:r.host};}
+
+function bip39Suggest(pre){if(!pre)return [];const p=pre.toLowerCase().trim();const out=[];for(const w of BIP39){if(w.startsWith(p)){out.push(w);if(out.length>=8)break;}}return out;}
+function bip39Valid(w){return BIP39.includes((w||"").toLowerCase().trim());}
+
+// Crypto with HMAC integrity
+const PBKDF2_ITERS=600000;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const fromB64=s=>{const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;};
+const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return a;};
+async function deriveKeys(pw,salt,it=PBKDF2_ITERS){const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey","deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new Uint8Array(fromB64(salt)),iterations:it,hash:"SHA-256"},base,512);const e=new Uint8Array(bits,0,32),m=new Uint8Array(bits,32,32);const encKey=await crypto.subtle.importKey("raw",e,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);const macKey=await crypto.subtle.importKey("raw",m,{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);e.fill(0);m.fill(0);return{encKey,macKey};}
+async function encJSON(o,k){const iv=rand(12);const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,enc.encode(JSON.stringify(o)));return {iv:b64(iv),ct:b64(ct)};}
+async function decJSON(bl,k){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(fromB64(bl.iv))},k,fromB64(bl.ct));return JSON.parse(dec.decode(pt));}
+async function sign(d,k){return b64(await crypto.subtle.sign("HMAC",k,enc.encode(d)));}
+async function verify(d,s,k){try{return await crypto.subtle.verify("HMAC",k,fromB64(s),enc.encode(d));}catch{return false;}}
+async function sha1Hex(str){const buf=await crypto.subtle.digest("SHA-1",enc.encode(str));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function checkHIBP(password){if(!navigator.onLine)throw new Error("offline");const hash=await sha1Hex(password);const prefix=hash.slice(0,5);const suffix=hash.slice(5);const res=await fetch("https://api.pwnedpasswords.com/range/"+prefix);if(!res.ok)throw new Error("api");const text=await res.text();const line=text.split("\n").find(l=>l.split(":")[0].trim()===suffix);if(!line)return{pwned:false,count:0};return{pwned:true,count:parseInt(line.split(":")[1],10)||1};}
+function b32d(s){const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";const c=s.replace(/[\s-]/g,"").toUpperCase().replace(/=+$/,"");if(!c)return new Uint8Array(0);if(!/^[A-Z2-7]+$/.test(c))throw new Error("bad");const bits=c.split("").map(x=>A.indexOf(x).toString(2).padStart(5,"0")).join("");const bs=[];for(let i=0;i+8<=bits.length;i+=8)bs.push(parseInt(bits.slice(i,i+8),2));return new Uint8Array(bs);}
+async function totp(s){const t=Math.floor(Date.now()/1000/30);const k=b32d(s);const c=new ArrayBuffer(8);new DataView(c).setUint32(4,t,false);const ck=await crypto.subtle.importKey("raw",k,{name:"HMAC",hash:"SHA-1"},false,["sign"]);const sig=new Uint8Array(await crypto.subtle.sign("HMAC",ck,c));const off=sig[sig.length-1]&0xf;const code=((sig[off]&0x7f)<<24)|((sig[off+1]&0xff)<<16)|((sig[off+2]&0xff)<<8)|(sig[off+3]&0xff);return String(code%1000000).padStart(6,"0");}
+function totpTimeLeft(){return 30-Math.floor(Date.now()/1000)%30;}
+function parseOtpauth(u){try{const x=new URL(u);if(x.protocol!=="otpauth:")return null;const p=new URLSearchParams(x.search);return{secret:p.get("secret")||""};}catch{return null;}}
+const COM=new Set(["password","password1","123456","12345678","qwerty","abc123","letmein","welcome","admin","iloveyou"]);
+function scorePw(pw){if(!pw)return{score:-1,label:"Enter a password",color:"#94a3b8",pct:0,warnings:[]};const w=[];let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(pw.length>=16)s++;if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;if(/\d/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;if(COM.has(pw.toLowerCase())){s=0;w.push("Very common");}if(/^(.)\1+$/.test(pw)){s=0;w.push("Repeated");}if(pw.length<8){s=0;w.push("Too short (min 8)");}s=Math.max(0,Math.min(s,4));return{score:s,label:["Very weak","Weak","Fair","Strong","Very strong"][s],color:["#dc2626","#f59e0b","#f59e0b","#059669","#059669"][s],pct:(s+1)*20,warnings:w};}
+
+const DB="strix-db",STORE="entries",META="strix-meta",SET="strix-settings",REC="strix-recent";
+const IDLE=5*60*1000,TRASH_DAYS=30,HIST=10;
+let encKey=null,macKey=null,entries=[],filter="all",page="home",currentId=null;
+let idleT=null,genTarget=null,undoBuf=null,totpInterval=null,viewTotpInterval=null;
+let heroHidden=false,peekTimeout=null,bulkMode=false,selected=new Set(),revealT=15;
+let viewRevealTimers={};
+let pwExtraUrls=[],pwCustomFields=[];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(m,ms=2000){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add("hidden"),ms);}
+function switchScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+const getSet=()=>JSON.parse(localStorage.getItem(SET)||"{}");
+const setSet=s=>localStorage.setItem(SET,JSON.stringify(s));
+const getRecent=()=>JSON.parse(localStorage.getItem(REC)||"[]");
+const setRecent=r=>localStorage.setItem(REC,JSON.stringify(r.slice(0,10)));
+function pushRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);setRecent(r);}
+const getMeta=()=>{const r=localStorage.getItem(META);return r?JSON.parse(r):null;};
+const setMeta=m=>localStorage.setItem(META,JSON.stringify(m));
+
+// Mascot with peek animation
+function updateMascot(){const mascot=$("mascot");if(!mascot)return;const fields=[$("setupPw1"),$("setupPw2"),$("unlockPw")].filter(Boolean);const hide=fields.some(f=>f===document.activeElement||(f.value&&f.value.length>0));mascot.classList.toggle("hiding-eyes",hide);if(!hide)mascot.classList.remove("peeking");}
+function triggerPeek(){const mascot=$("mascot");if(!mascot||!mascot.classList.contains("hiding-eyes"))return;clearTimeout(peekTimeout);mascot.classList.add("peeking");peekTimeout=setTimeout(()=>mascot.classList.remove("peeking"),800);}
+["setupPw1","setupPw2","unlockPw"].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener("focus",updateMascot);el.addEventListener("blur",updateMascot);el.addEventListener("input",()=>{updateMascot();triggerPeek();});});
+
+function applyTheme(mode){const actual=mode==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):mode;document.documentElement.setAttribute("data-theme",actual);document.querySelectorAll(".theme-opt").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));$("themeColorMeta")?.setAttribute("content",actual==="dark"?"#1a1625":"#faf8f5");}
+document.querySelectorAll(".theme-opt").forEach(b=>b.addEventListener("click",()=>{const s=getSet();s.theme=b.dataset.themeChoice;setSet(s);applyTheme(s.theme);}));
+
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:"id"});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbPut(r){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(r);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function idbDel(id){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function idbAll(){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(STORE,"readonly");const r=t.objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
+async function idbClear(){const db=await openDB();return new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).clear();t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+
+function showLock(){switchScreen("lockScreen");const meta=getMeta();if(meta){$("unlockBlock").classList.remove("hidden");$("setupBlock").classList.add("hidden");if(meta.hint){$("hintDisplay").textContent="Hint: "+meta.hint;$("hintDisplay").classList.remove("hidden");}else $("hintDisplay").classList.add("hidden");}else{$("setupBlock").classList.remove("hidden");$("unlockBlock").classList.add("hidden");}$("lockError").classList.add("hidden");setTimeout(()=>{(meta?$("unlockPw"):$("setupPw1"))?.focus();},120);}
+
+$("setupPw1").addEventListener("input",e=>{const s=scorePw(e.target.value);$("strengthBar").style.width=Math.max(s.pct,0)+"%";$("strengthBar").style.background=s.color;$("strengthLabel").textContent=s.label;$("strengthLabel").style.color=s.color;$("strengthWarnings").innerHTML=s.warnings.map(w=>"⚠ "+w).join("<br>");});
+
+$("btnCreateVault").addEventListener("click",async()=>{
+  const p1=$("setupPw1").value,p2=$("setupPw2").value,hint=$("setupHint").value.trim();
+  const err=$("lockError");err.classList.add("hidden");
+  const s=scorePw(p1);
+  if(p1.length<12){err.textContent="Master password must be at least 12 characters.";err.classList.remove("hidden");return;}
+  if(s.score<3){err.textContent="Too weak: "+s.warnings.join(", ");err.classList.remove("hidden");return;}
+  if(p1!==p2){err.textContent="Passwords do not match.";err.classList.remove("hidden");return;}
+  $("btnCreateVault").textContent="Deriving key...";$("btnCreateVault").disabled=true;
+  try{
+    const salt=b64(rand(16));
+    const meta={salt,hint,iters:PBKDF2_ITERS,createdAt:Date.now()};
+    const keys=await deriveKeys(p1,salt);encKey=keys.encKey;macKey=keys.macKey;
+    meta.verify=await encJSON({ok:true,ts:Date.now()},encKey);
+    meta.mac=await sign(JSON.stringify({salt,iters:meta.iters,createdAt:meta.createdAt}),macKey);
+    setMeta(meta);entries=[];enterApp();toast("Vault created ✅");
+  }catch(e){err.textContent="Failed: "+e.message;err.classList.remove("hidden");}
+  finally{$("btnCreateVault").textContent="Create my vault";$("btnCreateVault").disabled=false;}
+});
+
+$("btnUnlock").addEventListener("click",unlock);
+$("unlockPw").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+
+async function unlock(){
+  const meta=getMeta();if(!meta)return;
+  const err=$("lockError");err.classList.add("hidden");
+  $("unlockProgress").classList.remove("hidden");$("btnUnlock").disabled=true;
+  try{
+    const keys=await deriveKeys($("unlockPw").value,meta.salt,meta.iters||PBKDF2_ITERS);
+    await decJSON(meta.verify,keys.encKey);
+    if(meta.mac){const valid=await verify(JSON.stringify({salt:meta.salt,iters:meta.iters,createdAt:meta.createdAt}),meta.mac,keys.macKey);if(!valid){err.textContent="Vault integrity check failed.";err.classList.remove("hidden");return;}}
+    encKey=keys.encKey;macKey=keys.macKey;
+    await loadEntries();enterApp();
+  }catch(e){err.textContent="Incorrect master password.";err.classList.remove("hidden");}
+  finally{$("unlockProgress").classList.add("hidden");$("btnUnlock").disabled=false;}
+}
+
+$("btnWipe").addEventListener("click",async()=>{if(!confirm("Delete everything?"))return;localStorage.removeItem(META);localStorage.removeItem(SET);localStorage.removeItem(REC);await idbClear();entries=[];encKey=null;macKey=null;setTimeout(()=>location.reload(),400);});
+
+function enterApp(){switchScreen("appScreen");renderSiteTpls();renderWalletTpls();updateFabVisibility();render();resetIdle();cleanupTrash();updateTrashLabel();const s=getSet();revealT=s.revealTimeout??15;updateRevealLabel();}
+function lockApp(){encKey=null;macKey=null;entries=[];["unlockPw","setupPw1","setupPw2","searchInput","vaultSearch"].forEach(id=>{const el=$(id);if(el)el.value="";});clearTimeout(idleT);updateMascot();showLock();}
+function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(encKey){toast("Vault locked (idle)");lockApp();}},IDLE);}
+["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(encKey)resetIdle();},{passive:true}));
+
+async function loadEntries(){const recs=await idbAll();entries=[];for(const r of recs){try{const o=await decJSON(r.blob,encKey);o.id=r.id;entries.push(o);}catch{}}entries.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));}
+async function saveEntry(e){if(!e.id)e.id="e_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);e.updatedAt=Date.now();if(!e.createdAt)e.createdAt=e.updatedAt;await idbPut({id:e.id,blob:await encJSON(e,encKey)});const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else entries.unshift(e);render();}
+async function moveToTrash(id){const e=entries.find(x=>x.id===id);if(!e)return;e.deletedAt=Date.now();await saveEntry(e);showUndo("Moved to trash",async()=>{delete e.deletedAt;await saveEntry(e);toast("Restored");});updateTrashLabel();}
+async function restoreFromTrash(id){const e=entries.find(x=>x.id===id);if(!e)return;delete e.deletedAt;await saveEntry(e);toast("Restored");updateTrashLabel();}
+async function deletePermanently(id){await idbDel(id);entries=entries.filter(e=>e.id!==id);render();}
+async function cleanupTrash(){const cutoff=Date.now()-TRASH_DAYS*24*3600*1000;const stale=entries.filter(e=>e.deletedAt&&e.deletedAt<cutoff);for(const e of stale)await deletePermanently(e.id);}
+function updateTrashLabel(){const c=entries.filter(e=>e.deletedAt).length;const el=$("trashLabel");if(el)el.textContent=c;}
+function showUndo(msg,fn,ms=5000){$("snackbarMsg").textContent=msg;$("snackbar").classList.remove("hidden");undoBuf=fn;clearTimeout(showUndo._t);showUndo._t=setTimeout(()=>{$("snackbar").classList.add("hidden");undoBuf=null;},ms);}
+$("snackbarAction").addEventListener("click",async()=>{if(undoBuf){const fn=undoBuf;undoBuf=null;await fn();}$("snackbar").classList.add("hidden");});
+
+// Nav + bulk
+document.querySelectorAll(".filter-chips .fchip").forEach(c=>c.addEventListener("click",()=>{document.querySelectorAll(".filter-chips .fchip").forEach(x=>x.classList.remove("active"));c.classList.add("active");filter=c.dataset.filter;render();}));
+document.querySelectorAll(".nav-item").forEach(n=>n.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));n.classList.add("active");page=n.dataset.page;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+page).classList.add("active");updateFabVisibility();exitBulk();render();}));
+
+$("btnBulk")?.addEventListener("click",()=>{if(bulkMode)exitBulk();else enterBulk();});
+function enterBulk(){bulkMode=true;selected.clear();$("bulkBar").classList.remove("hidden");document.body.classList.add("bulk-mode");updateFabVisibility();render();}
+function exitBulk(){bulkMode=false;selected.clear();$("bulkBar")?.classList.add("hidden");document.body.classList.remove("bulk-mode");updateFabVisibility();render();}
+function toggleSelect(id){if(selected.has(id))selected.delete(id);else selected.add(id);$("bulkCount").textContent=selected.size+" selected";render();}
+$("btnBulkCancel")?.addEventListener("click",exitBulk);
+$("btnBulkFav")?.addEventListener("click",async()=>{for(const id of selected){const e=entries.find(x=>x.id===id);if(!e)continue;e.favorite=!e.favorite;await saveEntry(e);}toast(selected.size+" updated");exitBulk();});
+$("btnBulkDelete")?.addEventListener("click",async()=>{if(!confirm("Move "+selected.size+" to trash?"))return;const ids=Array.from(selected);for(const id of ids){const e=entries.find(x=>x.id===id);if(e){e.deletedAt=Date.now();await saveEntry(e);}}toast(ids.length+" moved");exitBulk();updateTrashLabel();});
+
+function openFab(){$("fabMenu").classList.remove("hidden");$("fabOverlay").classList.remove("hidden");$("fab").classList.add("open");}
+function closeFab(){$("fabMenu").classList.add("hidden");$("fabOverlay").classList.add("hidden");$("fab").classList.remove("open");}
+$("fab").addEventListener("click",e=>{e.stopPropagation();if($("fabMenu").classList.contains("hidden"))openFab();else closeFab();});
+$("fabOverlay").addEventListener("click",closeFab);
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.add;closeFab();if(t==="password")openPasswordModal(null);if(t==="seed")openSeedModal(null);if(t==="note")openNoteModal(null);}));
+function updateFabVisibility(){const show=(page==="home"||page==="vault")&&!bulkMode;$("fab").style.display=show?"":"none";if(!show)closeFab();}
+
+$("searchInput")?.addEventListener("input",render);
+$("vaultSearch")?.addEventListener("input",render);
+$("btnProfile").addEventListener("click",()=>{document.querySelector('[data-page="settings"]').click();});
+
+// Settings
+document.querySelectorAll(".settings-row").forEach(r=>r.addEventListener("click",()=>{const a=r.dataset.action;if(a==="export")exportBackup();if(a==="exportcsv")exportCSV();if(a==="import")importBackup();if(a==="importcsv")importCSV();if(a==="changepw")changeMasterPassword();if(a==="reveal-timeout"){const v=prompt("Reveal timeout in seconds (0=never)",String(revealT));if(v!==null){revealT=Math.max(0,parseInt(v,10)||0);const s=getSet();s.revealTimeout=revealT;setSet(s);updateRevealLabel();}}if(a==="shortcuts")$("shortcutsModal").classList.remove("hidden");if(a==="about")showAbout();if(a==="lock")lockApp();if(a==="emptytrash")emptyTrash();}));
+function updateRevealLabel(){const el=$("revealTimeoutLabel");if(el)el.textContent=revealT===0?"Never":revealT+"s";}
+function showAbout(){alert("Strix v3.0\n\nComplete SecureVault v5 feature parity\n\nSecurity:\n• AES-GCM 256 + PBKDF2 (600k iters)\n• HMAC vault integrity check\n• HIBP breach check (k-anonymity)\n• Strict password check\n• Auto-lock 5 min idle\n\nFeatures:\n• TOTP (RFC 6238)\n• Password history (last 10)\n• Custom fields per entry\n• Multiple URLs per entry\n• BIP-39 autocomplete\n• Bulk selection\n• Dark mode\n• CSV import/export\n• Keyboard shortcuts\n• Owl mascot peeks while typing");}
+async function emptyTrash(){const t=entries.filter(e=>e.deletedAt);if(!t.length){toast("Empty");return;}if(!confirm("Delete "+t.length+" permanently?"))return;for(const e of t)await deletePermanently(e.id);updateTrashLabel();toast("Deleted");}
+
+async function exportBackup(){const meta=getMeta();const records=await idbAll();const payload={app:"Strix",version:3,meta,records,exportedAt:Date.now()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="strix-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);toast("Exported");}
+function importBackup(){const inp=document.createElement("input");inp.type="file";inp.accept="application/json";inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.meta||!data.records)throw new Error("Invalid");if(!confirm("Replace vault?"))return;setMeta(data.meta);await idbClear();for(const r of data.records)await idbPut(r);toast("Imported");encKey=null;setTimeout(()=>location.reload(),1200);}catch(err){alert("Failed: "+err.message);}};inp.click();}
+
+async function changeMasterPassword(){const oldPw=prompt("Current password:");if(!oldPw)return;const meta=getMeta();let oldK;try{oldK=await deriveKeys(oldPw,meta.salt,meta.iters);await decJSON(meta.verify,oldK.encKey);}catch{alert("Wrong");return;}const newPw=prompt("New password (min 12):");if(!newPw||newPw.length<12){alert("Too short");return;}const s=scorePw(newPw);if(s.score<3){alert("Too weak: "+s.warnings.join(", "));return;}if(prompt("Confirm:")!==newPw){alert("Mismatch");return;}const newSalt=b64(rand(16));const newK=await deriveKeys(newPw,newSalt);const recs=await idbAll();await idbClear();for(const r of recs){try{const o=await decJSON(r.blob,oldK.encKey);await idbPut({id:r.id,blob:await encJSON(o,newK.encKey)});}catch{}}const nm={...meta,salt:newSalt,iters:PBKDF2_ITERS,verify:await encJSON({ok:true,ts:Date.now()},newK.encKey)};nm.mac=await sign(JSON.stringify({salt:nm.salt,iters:nm.iters,createdAt:nm.createdAt}),newK.macKey);setMeta(nm);encKey=newK.encKey;macKey=newK.macKey;toast("Updated");}
+
+// CSV
+async function exportCSV(){if(!confirm("Plain CSV is UNENCRYPTED. Continue?"))return;const active=entries.filter(e=>!e.deletedAt);const rows=[["name","url","username","password","totp","notes","category","tags","type"]];for(const e of active){if(e.type==="password")rows.push([e.title,e.url||"",e.username||"",e.password||"",e.totpSecret||"",e.notes||"",e.category||"",(e.tags||[]).join(";"),"password"]);else if(e.type==="note")rows.push([e.title,"","","","",e.content||"",e.category||"",(e.tags||[]).join(";"),"note"]);}const csv=rows.map(row=>row.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="strix-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);toast("CSV exported (plain!)");}
+function parseCSV(text){const rows=[];let cur=[],field="",inQ=false;for(let i=0;i<text.length;i++){const ch=text[i];if(inQ){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')inQ=false;else field+=ch;}else{if(ch==='"')inQ=true;else if(ch===","){cur.push(field);field="";}else if(ch==="\n"||ch==="\r"){if(field!==""||cur.length){cur.push(field);rows.push(cur);cur=[];field="";}if(ch==="\r"&&text[i+1]==="\n")i++;}else field+=ch;}}if(field!==""||cur.length){cur.push(field);rows.push(cur);}return rows.filter(r=>r.length>1);}
+function importCSV(){const inp=document.createElement("input");inp.type="file";inp.accept=".csv,text/csv";inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCSV(await f.text());if(!rows.length){alert("Empty");return;}const header=rows[0].map(h=>h.toLowerCase().trim());const find=(...n)=>{for(const x of n){const i=header.indexOf(x);if(i>=0)return i;}return -1;};const cN=find("name","title");const cU=find("url","website","login_uri","uri");const cUs=find("username","login_username","user");const cP=find("password","login_password");const cNo=find("notes","extra","comment");const cT=find("totp","otpauth");const cC=find("category","folder","group");const cTg=find("tags");const cTy=find("type");if(cN<0&&cU<0){alert("Cannot detect CSV");return;}if(!confirm("Import "+(rows.length-1)+" entries?"))return;let imp=0;for(let i=1;i<rows.length;i++){const r=rows[i];const name=(cN>=0?r[cN]:"")||(cU>=0?r[cU]:"")||"Untitled";const type=(cTy>=0?r[cTy]:"password").toLowerCase();if(type==="note"){await saveEntry({id:null,type:"note",title:name.trim(),content:(cNo>=0?r[cNo]:"")||"",category:(cC>=0?r[cC]:"Personal")||"Personal",tags:(cTg>=0?r[cTg].split(/[;,]/):[]).filter(Boolean)});}else{await saveEntry({id:null,type:"password",title:name.trim(),url:cU>=0?r[cU]:"",username:cUs>=0?r[cUs]:"",password:cP>=0?r[cP]:"",totpSecret:cT>=0?extractTotp(r[cT]):"",notes:cNo>=0?r[cNo]:"",category:(cC>=0?r[cC]:"Personal")||"Personal",tags:(cTg>=0?r[cTg].split(/[;,]/):[]).filter(Boolean),passwordChangedAt:Date.now()});}imp++;}toast("Imported "+imp);};inp.click();}
+function extractTotp(raw){if(!raw)return "";if(raw.startsWith("otpauth://")){const p=parseOtpauth(raw);return p?p.secret:"";}return raw.replace(/\s/g,"").toUpperCase();}
+
+// Color palette
+function renderColorPalette(cId,hId,onChange){const c=$(cId);c.innerHTML="";const cur=($(hId).value||"").toLowerCase();for(const col of COLORS){const b=document.createElement("button");b.type="button";b.className="color-swatch"+(col.toLowerCase()===cur?" selected":"");b.style.background=col;b.dataset.color=col;b.addEventListener("click",()=>{$(hId).value=col;c.querySelectorAll(".color-swatch").forEach(s=>s.classList.toggle("selected",s.dataset.color===col));if(onChange)onChange(col);});c.appendChild(b);}}
+
+// Fuzzy + type:/category: search
+function fuzzyMatch(term,target){if(!term)return true;const t=term.toLowerCase();const s=target.toLowerCase();if(s.includes(t))return true;let i=0;for(const ch of s)if(ch===t[i])i++;return i===t.length;}
+function filteredEntries(){let term=(($("searchInput")?.value||"")+" "+($("vaultSearch")?.value||"")).toLowerCase().trim();let fType=null,fCat=null;const tm=term.match(/type:(\S+)/);if(tm){fType=tm[1];term=term.replace(tm[0],"").trim();}const cm=term.match(/category:(\S+)/);if(cm){fCat=cm[1];term=term.replace(cm[0],"").trim();}return entries.filter(e=>{if(filter==="trash"){if(!e.deletedAt)return false;}else{if(e.deletedAt)return false;}if(filter==="favorites"&&!e.favorite)return false;if(filter==="password"&&e.type!=="password")return false;if(filter==="seed"&&e.type!=="seed")return false;if(filter==="note"&&e.type!=="note")return false;if(["Personal","Work","Finance","Other","Social","Financial","Medical","Legal","EVM","Bitcoin","Solana","Cosmos","Multi-chain"].includes(filter)&&e.category!==filter)return false;if(fType&&e.type!==fType)return false;if(fCat&&e.category!==fCat)return false;if(term){const hay=[e.title,e.username,e.url,e.network,e.notes,e.content,(e.tags||[]).join(" "),(e.urls||[]).join(" ")].filter(Boolean).join(" ").toLowerCase();if(!fuzzyMatch(term,hay))return false;}return true;});}
+
+function render(){if(page==="home")renderHome();if(page==="vault")renderVault();if(page==="insights")renderInsights();}
+
+function renderHome(){const active=entries.filter(e=>!e.deletedAt);const pws=active.filter(e=>e.type==="password");const seeds=active.filter(e=>e.type==="seed");const notes=active.filter(e=>e.type==="note");$("heroCount").textContent=heroHidden?"•••":active.length;$("miniPw").textContent=pws.length;$("miniSeed").textContent=seeds.length;$("miniNote").textContent=notes.length;const favs=active.filter(e=>e.favorite).slice(0,4);const recents=getRecent().map(id=>active.find(e=>e.id===id)).filter(Boolean).slice(0,4);if(favs.length){$("favSection").classList.remove("hidden");renderRows($("favList"),favs);}else $("favSection").classList.add("hidden");if(recents.length){$("recentSection").classList.remove("hidden");renderRows($("recentList"),recents);}else $("recentSection").classList.add("hidden");$("homeEmpty").classList.toggle("hidden",active.length>0);}
+function renderVault(){const list=filteredEntries();const c=$("entryList");c.innerHTML="";if(!list.length){$("emptyState").classList.remove("hidden");return;}$("emptyState").classList.add("hidden");renderRows(c,list);}
+
+function daysLeftInTrash(e){return Math.max(0,Math.ceil((e.deletedAt+TRASH_DAYS*24*3600*1000-Date.now())/(24*3600*1000)));}
+function renderRows(container,list){container.innerHTML="";for(const e of list){const ic=resolveEntry(e);let sub="";if(e.type==="password")sub=e.username||hostOf(e.url)||"";if(e.type==="seed")sub=e.network||ic.name||"Wallet";if(e.type==="note")sub=(e.content||"").split("\n")[0].slice(0,40)||"Note";const isOld=e.type==="password"&&e.passwordChangedAt&&(Date.now()-e.passwordChangedAt>365*24*3600*1000);const row=document.createElement("button");row.className="entry-row";if(selected.has(e.id))row.classList.add("selected");row.innerHTML='<div class="entry-checkbox"></div><div class="site-icon" style="background:'+ic.bg+'">'+ic.logo+'</div><div class="entry-main"><div class="entry-title">'+esc(e.title)+'</div><div class="entry-sub">'+esc(sub)+'</div></div><div class="entry-right">'+(isOld?'<span class="entry-badge-danger">Old</span>':"")+(e.deletedAt?'<span class="entry-badge-danger">'+daysLeftInTrash(e)+"d</span>":"")+(e.hibpPwned?'<span class="entry-badge-danger">Breached</span>':"")+(e.favorite?'<span class="entry-fav on icon-sm">'+ICONS.star+'</span>':"")+'</div>';row.addEventListener("click",()=>{if(bulkMode){toggleSelect(e.id);return;}openViewModal(e.id);});container.appendChild(row);}}
+
+function renderInsights(){const active=entries.filter(e=>!e.deletedAt);const pws=active.filter(e=>e.type==="password");$("insTotal").textContent=active.length;$("insPw").textContent=pws.length;$("insSeed").textContent=active.filter(e=>e.type==="seed").length;$("insNote").textContent=active.filter(e=>e.type==="note").length;const weak=pws.filter(e=>scorePw(e.password||"").score<=1);$("insWeak").textContent=weak.length;const map={};pws.forEach(e=>{if(e.password)(map[e.password]=map[e.password]||[]).push(e);});const reused=[];Object.values(map).forEach(arr=>{if(arr.length>1)reused.push(...arr);});$("insReused").textContent=reused.length;$("insStrong").textContent=pws.filter(e=>scorePw(e.password||"").score>=3).length;const oldPws=pws.filter(e=>e.passwordChangedAt&&(Date.now()-e.passwordChangedAt>365*24*3600*1000));$("insOld").textContent=oldPws.length;const breached=pws.filter(e=>e.hibpPwned);if(breached.length){$("cardBreached").classList.remove("hidden");$("insBreached").textContent=breached.length;}else $("cardBreached").classList.add("hidden");const cats={};active.forEach(e=>{const k=e.category||"Uncategorized";cats[k]=(cats[k]||0)+1;});const cc=["#7c3aed","#f59e0b","#059669","#dc2626","#0284c7","#c026d3"];const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]);$("insCategories").innerHTML=cl.length?cl.map(([k,v],i)=>'<div class="br-row"><div class="br-cat"><span class="br-dot" style="background:'+cc[i%cc.length]+'"></span>'+esc(k)+'</div><div class="br-count">'+v+'</div></div>').join(""):'<div class="br-row"><div class="br-cat">No entries yet</div></div>';renderMiniList($("weakList"),weak,"Weak");renderMiniList($("reusedList"),reused,"Reused");renderMiniList($("oldList"),oldPws,"Old");}
+
+function renderMiniList(container,list,tag){container.innerHTML="";if(!list.length){container.innerHTML='<div class="empty" style="padding:24px;"><p>None ✓</p></div>';return;}for(const e of list){const ic=resolveEntry(e);const row=document.createElement("button");row.className="entry-row";row.innerHTML='<div class="site-icon" style="background:'+ic.bg+'">'+ic.logo+'</div><div class="entry-main"><div class="entry-title">'+esc(hostOf(e.url)||e.title)+'</div><div class="entry-sub">'+esc(e.username||tag)+'</div></div><div class="entry-right" style="color:var(--danger);">'+tag+'</div>';row.addEventListener("click",()=>openViewModal(e.id));container.appendChild(row);}}
+
+$("btnRunBreachCheck").addEventListener("click",async()=>{if(!navigator.onLine){alert("Offline");return;}if(!confirm("This sends the first 5 chars of SHA-1 hash of each password to api.pwnedpasswords.com.\n\nPasswords are NEVER sent in full (k-anonymity).\n\nContinue?"))return;const pws=entries.filter(e=>e.type==="password"&&e.password&&!e.deletedAt);let checked=0,breached=0;for(const e of pws){try{const r=await checkHIBP(e.password);e.hibpPwned=r.pwned;e.hibpCount=r.count;await saveEntry(e);checked++;if(r.pwned)breached++;}catch{}}toast("Checked "+checked+" · "+breached+" breached");render();});
+
+// ===== PASSWORD MODAL =====
+function renderSiteTpls(){const g=$("siteTplGrid");g.innerHTML="";for(const s of SITES){const b=document.createElement("button");b.type="button";b.className="tpl";b.dataset.key=s.k;b.innerHTML='<div class="tpl-icon">'+siteLogo(s)+'</div><div class="tpl-name">'+esc(s.n)+'</div>';b.addEventListener("click",()=>applySiteTpl(s.k));g.appendChild(b);}}
+function applySiteTpl(k){const s=SITES.find(x=>x.k===k);if(!s)return;$("pwTitle").value=s.n;$("pwUrl").value=s.k;$("pwCardColor").value=s.bg;document.querySelectorAll("#siteTplGrid .tpl").forEach(b=>b.classList.toggle("selected",b.dataset.key===k));renderColorPalette("pwColorPalette","pwCardColor",updatePwPreview);updatePwPreview();setTimeout(()=>$("pwPassword").focus(),100);}
+
+function openPasswordModal(id){
+  currentId=id;const e=id?entries.find(x=>x.id===id):null;
+  $("pwEntryId").value=id||"";$("pwCardColor").value=e?.cardColor||"";
+  $("pwModalTitle").textContent=id?"Edit password":"Add password";
+  $("pwTitle").value=e?.title||"";$("pwUrl").value=e?.url||"";$("pwUsername").value=e?.username||"";
+  $("pwPassword").value=e?.password||"";$("pwCategory").value=e?.category||"Personal";
+  $("pwNotes").value=e?.notes||"";$("pwTags").value=(e?.tags||[]).join(", ");
+  $("pwTotpSecret").value=e?.totpSecret||"";$("pwPassword").type="password";
+  pwExtraUrls=e?.urls?[...e.urls]:[];renderExtraUrls();
+  pwCustomFields=e?.customFields?[...e.customFields]:[];renderCustomFields();
+  if(e?.history?.length){$("pwHistoryBlock").classList.remove("hidden");$("pwHistoryList").innerHTML=e.history.map(h=>'<div class="history-item"><span class="history-date">'+new Date(h.changedAt).toLocaleDateString()+'</span><span class="val">'+"•".repeat(Math.min((h.password||"").length,20))+'</span><button type="button" data-restore="'+esc(h.password)+'">Restore</button></div>').join("");$("pwHistoryList").querySelectorAll("[data-restore]").forEach(b=>b.addEventListener("click",()=>{$("pwPassword").value=b.dataset.restore;updatePwStrength();toast("Restored from history");}));}else $("pwHistoryBlock").classList.add("hidden");
+  updatePwStrength();updateTotpPreview();
+  document.querySelectorAll("#siteTplGrid .tpl").forEach(b=>b.classList.remove("selected"));
+  if(e){const h=hostOf(e.url);const m=SITES.find(x=>x.k===h);if(m)document.querySelector('#siteTplGrid .tpl[data-key="'+m.k+'"]')?.classList.add("selected");}
+  renderColorPalette("pwColorPalette","pwCardColor",updatePwPreview);updatePwPreview();
+  $("pwHibpBadge").classList.add("hidden");
+  $("btnDeletePassword").classList.toggle("hidden",!id);$("passwordModal").classList.remove("hidden");setTimeout(()=>$("pwTitle").focus(),60);
+}
+function updatePwStrength(){const s=scorePw($("pwPassword").value);$("pwStrengthBar").style.width=Math.max(s.pct,0)+"%";$("pwStrengthBar").style.background=s.color;$("pwStrengthLabel").textContent=s.label+(s.warnings.length?" — "+s.warnings.join(", "):"");$("pwStrengthLabel").style.color=s.color;}
+
+function renderExtraUrls(){const c=$("pwUrlsExtra");c.innerHTML="";pwExtraUrls.forEach((u,i)=>{const row=document.createElement("div");row.className="url-row";row.innerHTML='<div class="input-field"><input type="url" placeholder="Additional URL '+(i+2)+'" value="'+esc(u)+'" inputmode="url"/></div><button type="button" class="ib-mini" data-rm="'+i+'">'+ICONS.x+'</button>';row.querySelector("input").addEventListener("input",ev=>{pwExtraUrls[i]=ev.target.value;});row.querySelector("[data-rm]").addEventListener("click",()=>{pwExtraUrls.splice(i,1);renderExtraUrls();});c.appendChild(row);});}
+$("btnAddUrl").addEventListener("click",()=>{pwExtraUrls.push("");renderExtraUrls();});
+
+function renderCustomFields(){const c=$("pwCustomFields");c.innerHTML="";pwCustomFields.forEach((f,i)=>{const row=document.createElement("div");row.className="custom-field-row";row.innerHTML='<div class="input-field"><input type="text" placeholder="Field name" value="'+esc(f.name)+'"/></div><div class="input-field"><input type="text" placeholder="Value" value="'+esc(f.value)+'"/></div><button type="button" class="ib-mini" data-rm="'+i+'">'+ICONS.x+'</button>';const [n,v]=row.querySelectorAll("input");n.addEventListener("input",ev=>{pwCustomFields[i].name=ev.target.value;});v.addEventListener("input",ev=>{pwCustomFields[i].value=ev.target.value;});row.querySelector("[data-rm]").addEventListener("click",()=>{pwCustomFields.splice(i,1);renderCustomFields();});c.appendChild(row);});}
+$("btnAddCustomField").addEventListener("click",()=>{pwCustomFields.push({name:"",value:""});renderCustomFields();});
+
+function updatePwPreview(){const t=$("pwTitle").value,u=$("pwUrl").value;const r=resolveSite(t,u);const bg=$("pwCardColor").value||r.bg;$("pwPreviewIcon").style.background=bg;$("pwPreviewIcon").innerHTML=r.logo;$("pwPreviewTitle").textContent=t||"New entry";$("pwPreviewSub").textContent=$("pwUsername").value||r.host||"Enter details";}
+["pwTitle","pwUrl","pwUsername"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="pwTitle"||id==="pwUrl")document.querySelectorAll("#siteTplGrid .tpl").forEach(b=>b.classList.remove("selected"));updatePwPreview();}));
+$("pwPassword").addEventListener("input",updatePwStrength);
+$("btnTogglePw").addEventListener("click",()=>{const f=$("pwPassword");f.type=f.type==="password"?"text":"password";});
+$("btnGenPw").addEventListener("click",()=>openGeneratorFor("pwPassword"));
+
+$("pwTotpSecret").addEventListener("input",updateTotpPreview);
+$("btnPasteTotp").addEventListener("click",async()=>{try{const t=await navigator.clipboard.readText();$("pwTotpSecret").value=t.trim();updateTotpPreview();}catch{toast("Blocked");}});
+function updateTotpPreview(){const raw=$("pwTotpSecret").value.trim();if(!raw){$("pwTotpPreview").classList.add("hidden");if(totpInterval)clearInterval(totpInterval);return;}let secret=raw;if(raw.startsWith("otpauth://")){const p=parseOtpauth(raw);if(p){secret=p.secret;$("pwTotpSecret").value=secret;}}const r=async()=>{try{const code=await totp(secret);const left=totpTimeLeft();$("pwTotpPreview").innerHTML='<div class="totp-code">'+code.replace(/(.{3})/,"$1 ")+'</div><div class="totp-time">'+left+"s</div>";$("pwTotpPreview").classList.remove("hidden");}catch{$("pwTotpPreview").innerHTML='<div style="color:var(--danger);">Invalid</div>';$("pwTotpPreview").classList.remove("hidden");}};r();if(totpInterval)clearInterval(totpInterval);totpInterval=setInterval(r,1000);}
+
+$("btnSavePassword").addEventListener("click",submitPassword);
+$("passwordForm").addEventListener("submit",e=>{e.preventDefault();submitPassword();});
+async function submitPassword(){
+  const t=$("pwTitle").value.trim();if(!t){toast("Enter a name");return;}
+  const existing=currentId?entries.find(x=>x.id===currentId):null;
+  const oldPw=existing?.password,newPw=$("pwPassword").value;
+  let history=existing?.history||[],changed=existing?.passwordChangedAt||Date.now();
+  if(existing&&oldPw&&oldPw!==newPw){history=[{password:oldPw,changedAt:existing.updatedAt||Date.now()},...history].slice(0,HIST);changed=Date.now();}
+  else if(!existing)changed=Date.now();
+  await saveEntry({
+    id:$("pwEntryId").value||null,type:"password",title:t,
+    username:$("pwUsername").value,password:newPw,url:$("pwUrl").value,
+    urls:pwExtraUrls.filter(u=>u.trim()),
+    customFields:pwCustomFields.filter(f=>f.name.trim()||f.value.trim()),
+    totpSecret:$("pwTotpSecret").value.trim(),
+    category:$("pwCategory").value,notes:$("pwNotes").value,
+    tags:$("pwTags").value.split(",").map(x=>x.trim()).filter(Boolean),
+    cardColor:$("pwCardColor").value||null,favorite:existing?.favorite||false,
+    passwordChangedAt:changed,history,
+    hibpPwned:existing?.hibpPwned||false,hibpCount:existing?.hibpCount||0
+  });
+  if(totpInterval)clearInterval(totpInterval);$("passwordModal").classList.add("hidden");toast("Saved");
+}
+$("btnDeletePassword").addEventListener("click",async()=>{const id=$("pwEntryId").value;if(!id)return;await moveToTrash(id);if(totpInterval)clearInterval(totpInterval);$("passwordModal").classList.add("hidden");});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{$(b.dataset.close).classList.add("hidden");if(totpInterval)clearInterval(totpInterval);}));
+
+// ===== SEED MODAL with BIP-39 autocomplete =====
+function renderWalletTpls(){const g=$("walletTplGrid");g.innerHTML="";for(const w of WALLETS){const b=document.createElement("button");b.type="button";b.className="tpl";b.dataset.key=w.k;b.innerHTML='<div class="tpl-icon">'+walletLogo(w.k)+'</div><div class="tpl-name">'+esc(w.n)+'</div>';b.addEventListener("click",()=>applyWallet(w.k));g.appendChild(b);}}
+function applyWallet(k){const w=WALLETS.find(x=>x.k===k);if(!w)return;$("seedTitle").placeholder="e.g. "+w.n+" Main";$("seedCardColor").value=w.c;document.querySelectorAll("#walletTplGrid .tpl").forEach(b=>b.classList.toggle("selected",b.dataset.key===k));$("seedForm").dataset.walletTemplate=k;const dn={metamask:"Ethereum",phantom:"Solana",bitcoincore:"Bitcoin",keplr:"Cosmos"};if(!$("seedNetwork").value)$("seedNetwork").value=dn[k]||"";renderColorPalette("seedColorPalette","seedCardColor",updateSeedPreview);updateSeedPreview();}
+
+function openSeedModal(id){currentId=id;const e=id?entries.find(x=>x.id===id):null;$("seedEntryId").value=id||"";$("seedCardColor").value=e?.cardColor||"#f59e0b";$("seedModalTitle").textContent=id?"Edit seed":"Add seed phrase";$("seedTitle").value=e?.title||"";$("seedNetwork").value=e?.network||"";$("seedCategory").value=e?.category||"EVM";$("seedPassphrase").value=e?.passphrase||"";$("seedDerivation").value=e?.derivation||"";$("seedNotes").value=e?.notes||"";$("seedTags").value=(e?.tags||[]).join(", ");$("seedForm").dataset.walletTemplate=e?.walletTemplate||"";const wc=e?.words?.length||parseInt(e?.wordCount||12,10);$("seedLength").value=String([12,15,18,21,24].includes(wc)?wc:12);renderSeedWords($("seedLength").value,e?.words||[]);validateSeedPhrase();document.querySelectorAll("#walletTplGrid .tpl").forEach(b=>b.classList.toggle("selected",b.dataset.key===(e?.walletTemplate||"")));renderColorPalette("seedColorPalette","seedCardColor",updateSeedPreview);updateSeedPreview();$("btnDeleteSeed").classList.toggle("hidden",!id);$("seedModal").classList.remove("hidden");setTimeout(()=>$("seedTitle").focus(),60);}
+
+function renderSeedWords(count,words){const g=$("seedWordsGrid");g.innerHTML="";for(let i=0;i<count;i++){const w=document.createElement("div");w.className="seed-word-input";w.innerHTML='<span class="idx">'+(i+1)+'</span><input type="password" data-idx="'+i+'" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder=" " />';const inp=w.querySelector("input");inp.value=(words[i]||"").trim();inp.addEventListener("paste",e=>{const t=(e.clipboardData||window.clipboardData).getData("text").trim();if(!t)return;const p=t.split(/\s+/).filter(Boolean);if(p.length<2)return;e.preventDefault();fillSeed(p);});inp.addEventListener("focus",()=>{inp.type="text";showBip39(inp,w);});inp.addEventListener("blur",()=>{setTimeout(()=>{inp.type="password";hideBip39();validateSeedPhrase();},150);});inp.addEventListener("input",()=>{showBip39(inp,w);validateSeedPhrase();});inp.addEventListener("keydown",e=>handleBip39Key(e,inp));g.appendChild(w);}}
+
+function showBip39(input,wrap){hideBip39();const val=input.value.trim();if(!val||val.length<1)return;const sugg=bip39Suggest(val);if(!sugg.length||sugg[0]===val)return;const dd=document.createElement("div");dd.className="bip39-dropdown";sugg.forEach((s,i)=>{const opt=document.createElement("div");opt.className="bip39-option"+(i===0?" active":"");opt.textContent=s;opt.addEventListener("mousedown",ev=>{ev.preventDefault();input.value=s;hideBip39();validateSeedPhrase();const next=input.parentElement.nextElementSibling?.querySelector("input");if(next)next.focus();});dd.appendChild(opt);});wrap.appendChild(dd);}
+function hideBip39(){document.querySelectorAll(".bip39-dropdown").forEach(d=>d.remove());}
+function handleBip39Key(e,input){const dd=input.parentElement.querySelector(".bip39-dropdown");if(!dd){if(e.key===" "||e.key==="Tab"){const s=bip39Suggest(input.value.trim());if(s.length&&s[0].startsWith(input.value.trim())){e.preventDefault();input.value=s[0];validateSeedPhrase();const next=input.parentElement.nextElementSibling?.querySelector("input");if(next)next.focus();}}return;}const opts=dd.querySelectorAll(".bip39-option");let active=dd.querySelector(".active");let idx=Array.from(opts).indexOf(active);if(e.key==="ArrowDown"){e.preventDefault();active.classList.remove("active");idx=(idx+1)%opts.length;opts[idx].classList.add("active");}else if(e.key==="ArrowUp"){e.preventDefault();active.classList.remove("active");idx=(idx-1+opts.length)%opts.length;opts[idx].classList.add("active");}else if(e.key==="Enter"||e.key==="Tab"||e.key===" "){e.preventDefault();input.value=active.textContent;hideBip39();validateSeedPhrase();const next=input.parentElement.nextElementSibling?.querySelector("input");if(next)next.focus();}else if(e.key==="Escape")hideBip39();}
+function validateSeedPhrase(){const inputs=Array.from($("seedWordsGrid").querySelectorAll("input"));let invalid=0,empty=0;inputs.forEach(i=>{const val=i.value.trim().toLowerCase();const wrap=i.parentElement;wrap.classList.remove("invalid");if(!val)empty++;else if(!bip39Valid(val)){wrap.classList.add("invalid");invalid++;}});const el=$("seedValidation");if(invalid>0){el.className="seed-validation invalid";el.textContent="⚠ "+invalid+" word"+(invalid>1?"s":"")+" not in BIP-39";}else if(empty===0&&inputs.length){el.className="seed-validation valid";el.textContent="✓ All "+inputs.length+" words valid";}else el.textContent="";}
+
+function fillSeed(parts){const t=[12,15,18,21,24].find(n=>n>=parts.length)||24;$("seedLength").value=String(t);renderSeedWords(t,parts);validateSeedPhrase();toast("Pasted "+parts.length);}
+$("seedLength").addEventListener("change",()=>{const ex=Array.from($("seedWordsGrid").querySelectorAll("input")).map(i=>i.value);renderSeedWords(parseInt($("seedLength").value,10),ex);validateSeedPhrase();});
+$("btnPasteSeed").addEventListener("click",async()=>{try{const t=await navigator.clipboard.readText();const p=(t||"").trim().split(/\s+/).filter(Boolean);if(!p.length){toast("Empty");return;}fillSeed(p);}catch{alert("Blocked");}});
+$("btnToggleSeedPass").addEventListener("click",()=>{const f=$("seedPassphrase");f.type=f.type==="password"?"text":"password";});
+
+function updateSeedPreview(){const k=$("seedForm").dataset.walletTemplate;const w=WALLETS.find(x=>x.k===k);const bg=$("seedCardColor").value||(w?w.c:"#f59e0b");const logo=k?walletLogo(k):iconTile(bg,"shield");$("seedPreviewIcon").style.background=bg;$("seedPreviewIcon").innerHTML=logo;$("seedPreviewTitle").textContent=$("seedTitle").value||(w?w.n:"New wallet");$("seedPreviewSub").textContent=$("seedNetwork").value||(w?w.n:"Wallet");}
+["seedTitle","seedNetwork"].forEach(id=>$(id).addEventListener("input",updateSeedPreview));
+
+$("btnSaveSeed").addEventListener("click",submitSeed);
+$("seedForm").addEventListener("submit",e=>{e.preventDefault();submitSeed();});
+async function submitSeed(){const t=$("seedTitle").value.trim();if(!t){toast("Enter name");return;}const words=Array.from($("seedWordsGrid").querySelectorAll("input")).map(i=>i.value.trim());const filled=words.filter(w=>w).length;if(filled===0){toast("Enter words");return;}const invalid=words.filter(w=>w&&!bip39Valid(w));if(invalid.length&&!confirm(invalid.length+" invalid word(s). Save anyway?"))return;if(filled<words.length&&!confirm("Only "+filled+" filled. Save?"))return;const existing=currentId?entries.find(x=>x.id===currentId):null;await saveEntry({id:$("seedEntryId").value||null,type:"seed",title:t,walletTemplate:$("seedForm").dataset.walletTemplate||null,network:$("seedNetwork").value,category:$("seedCategory").value,wordCount:words.length,words,seed:words.join(" "),passphrase:$("seedPassphrase").value,derivation:$("seedDerivation").value,notes:$("seedNotes").value,tags:$("seedTags").value.split(",").map(x=>x.trim()).filter(Boolean),cardColor:$("seedCardColor").value||null,favorite:existing?.favorite||false});$("seedModal").classList.add("hidden");toast("Saved");}
+$("btnDeleteSeed").addEventListener("click",async()=>{const id=$("seedEntryId").value;if(!id)return;await moveToTrash(id);$("seedModal").classList.add("hidden");});
+
+// ===== NOTE MODAL =====
+function openNoteModal(id){currentId=id;const e=id?entries.find(x=>x.id===id):null;$("noteEntryId").value=id||"";$("noteCardColor").value=e?.cardColor||"#059669";$("noteModalTitle").textContent=id?"Edit note":"Add secure note";$("noteTitle").value=e?.title||"";$("noteCategory").value=e?.category||"Personal";$("noteContent").value=e?.content||"";$("noteTags").value=(e?.tags||[]).join(", ");renderColorPalette("noteColorPalette","noteCardColor",updateNotePreview);updateNotePreview();$("btnDeleteNote").classList.toggle("hidden",!id);$("noteModal").classList.remove("hidden");setTimeout(()=>$("noteTitle").focus(),60);}
+function updateNotePreview(){const bg=$("noteCardColor").value||"#059669";$("notePreviewIcon").style.background=bg;$("notePreviewIcon").innerHTML=iconTile(bg,"note");$("notePreviewTitle").textContent=$("noteTitle").value||"New note";}
+["noteTitle","noteCategory"].forEach(id=>$(id).addEventListener("input",updateNotePreview));
+$("btnSaveNote").addEventListener("click",submitNote);
+$("noteForm").addEventListener("submit",e=>{e.preventDefault();submitNote();});
+async function submitNote(){const t=$("noteTitle").value.trim();if(!t){toast("Enter title");return;}if(!$("noteContent").value.trim()){toast("Enter content");return;}const existing=currentId?entries.find(x=>x.id===currentId):null;await saveEntry({id:$("noteEntryId").value||null,type:"note",title:t,category:$("noteCategory").value,content:$("noteContent").value,tags:$("noteTags").value.split(",").map(x=>x.trim()).filter(Boolean),cardColor:$("noteCardColor").value||null,favorite:existing?.favorite||false});$("noteModal").classList.add("hidden");toast("Saved");}
+$("btnDeleteNote").addEventListener("click",async()=>{const id=$("noteEntryId").value;if(!id)return;await moveToTrash(id);$("noteModal").classList.add("hidden");});
+
+// ===== VIEW MODAL =====
+$("btnCloseView").addEventListener("click",()=>{$("viewModal").classList.add("hidden");if(viewTotpInterval)clearInterval(viewTotpInterval);Object.values(viewRevealTimers).forEach(t=>clearTimeout(t));viewRevealTimers={};});
+$("btnEditFromView").addEventListener("click",()=>{$("viewModal").classList.add("hidden");if(viewTotpInterval)clearInterval(viewTotpInterval);const e=entries.find(x=>x.id===currentId);if(!e)return;if(e.type==="seed")openSeedModal(e.id);else if(e.type==="note")openNoteModal(e.id);else openPasswordModal(e.id);});
+$("btnFavView").addEventListener("click",async()=>{const e=entries.find(x=>x.id===currentId);if(!e)return;e.favorite=!e.favorite;await saveEntry(e);$("btnFavView").classList.toggle("on",e.favorite);$("btnFavView").innerHTML='<span class="icon-md">'+(e.favorite?ICONS.star:ICONS["star-outline"])+'</span>';toast(e.favorite?"Favorited":"Unfavorited");});
+
+function daysSince(ts){return Math.floor((Date.now()-ts)/(24*3600*1000));}
+
+function openViewModal(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;currentId=id;pushRecent(id);
+  const ic=resolveEntry(e);
+  $("btnFavView").classList.toggle("on",!!e.favorite);
+  $("btnFavView").innerHTML='<span class="icon-md">'+(e.favorite?ICONS.star:ICONS["star-outline"])+'</span>';
+  let sub="";if(e.type==="password")sub=hostOf(e.url)||e.category||"";if(e.type==="seed")sub=e.network||"Wallet";if(e.type==="note")sub=e.category||"Note";
+  let html='<div class="view-preview"><div class="site-icon large" style="background:'+ic.bg+'">'+ic.logo+'</div><div><div class="preview-title" style="font-size:18px;font-weight:700;">'+esc(e.title)+'</div><div class="preview-sub">'+esc(sub)+'</div></div></div>';
+  if(e.deletedAt)html+='<div class="view-field"><button class="btn-primary" id="btnRestore">Restore</button><button class="btn-danger" id="btnPermDelete">Delete permanently</button></div>';
+  if(e.type==="password"){
+    if(e.username)html+=vf("Username",e.username,"username");
+    html+='<div class="view-field"><div class="view-label">Password</div><div class="view-value secret"><span class="val" id="pwH">••••••••</span><div class="va"><button class="ib-mini" data-reveal="pw"><span class="icon-sm">'+ICONS.eye+'</span></button><button class="ib-mini" data-copy="password"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div>'+(e.passwordChangedAt?'<div class="hint" style="text-align:left;margin:6px 2px 0;">Changed '+daysSince(e.passwordChangedAt)+' days ago</div>':"")+'</div>';
+    if(e.url)html+='<div class="view-field"><div class="view-label">Website</div><div class="view-value"><a class="val" href="'+esc(e.url)+'" target="_blank" rel="noopener" style="color:var(--accent);">'+esc(e.url)+'</a><div class="va"><button class="ib-mini" data-copy="url"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div></div>';
+    if(e.urls?.length){e.urls.forEach((u,i)=>{if(u)html+='<div class="view-field"><div class="view-label">URL '+(i+2)+'</div><div class="view-value"><a class="val" href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--accent);">'+esc(u)+'</a><div class="va"><button class="ib-mini" data-copy-text="'+esc(u)+'"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div></div>';});}
+    if(e.totpSecret)html+='<div class="view-field"><div class="view-label">Two-factor code</div><div id="viewTotp" style="font-family:monospace;font-size:24px;color:var(--accent);font-weight:600;letter-spacing:4px;"></div></div>';
+    if(e.customFields?.length){e.customFields.forEach(f=>{if(f.name||f.value)html+='<div class="view-field"><div class="view-label">'+esc(f.name||"Field")+'</div><div class="view-value"><span class="val">'+esc(f.value)+'</span><div class="va"><button class="ib-mini" data-copy-text="'+esc(f.value)+'"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div></div>';});}
+    if(e.hibpPwned)html+='<div class="view-field"><div class="hibp-badge pwned">⚠ Found in '+(e.hibpCount||0).toLocaleString()+' data breaches. Change immediately.</div></div>';
+  }
+  else if(e.type==="seed"){
+    const w=WALLETS.find(x=>x.k===e.walletTemplate);if(w)html+=vf("Wallet",w.n);
+    if(e.network)html+=vf("Network",e.network,"network");
+    const words=e.words||(e.seed||"").split(/\s+/).filter(Boolean);
+    html+='<div class="view-field"><div class="view-label">Seed phrase ('+words.length+' words)</div><div class="view-value secret"><span class="val" id="seedH">••••• ••••• •••••</span><div class="va"><button class="ib-mini" data-reveal="seed"><span class="icon-sm">'+ICONS.eye+'</span></button><button class="ib-mini" data-copy="seed"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div><div id="seedGridW" class="hidden" style="margin-top:8px;"><div class="seed-grid" style="background:var(--bg);padding:12px;border-radius:12px;">'+words.map((w,i)=>'<div style="padding:8px 10px;background:var(--surface);border-radius:8px;font-family:monospace;font-size:13px;"><span style="color:var(--ink-3);font-size:11px;margin-right:6px;">'+(i+1)+'</span>'+esc(w)+'</div>').join("")+'</div></div></div>';
+    if(e.passphrase)html+='<div class="view-field"><div class="view-label">Passphrase</div><div class="view-value secret"><span class="val" id="passH">••••••••</span><div class="va"><button class="ib-mini" data-reveal="pass"><span class="icon-sm">'+ICONS.eye+'</span></button><button class="ib-mini" data-copy="passphrase"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div></div>';
+    if(e.derivation)html+=vf("Derivation path",e.derivation,"derivation");
+  }
+  else if(e.type==="note"){html+='<div class="view-field"><div class="view-label">Content</div><div class="view-note">'+esc(e.content)+'</div><div style="margin-top:8px;text-align:right;"><button class="ib-mini" data-copy="content"><span class="icon-sm">'+ICONS.copy+'</span></button></div></div>';}
+  if(e.category)html+=vf("Category",e.category);
+  if(e.notes)html+='<div class="view-field"><div class="view-label">Notes</div><div class="view-value"><span class="val" style="white-space:pre-wrap;">'+esc(e.notes)+'</span></div></div>';
+  if(e.tags?.length)html+='<div class="view-field"><div class="view-label">Tags</div><div class="view-value"><span class="val">'+e.tags.map(t=>esc(t)).join(", ")+'</span></div></div>';
+  $("viewBody").innerHTML=html;
+  if(e.deletedAt){$("btnRestore")?.addEventListener("click",async()=>{await restoreFromTrash(id);$("viewModal").classList.add("hidden");});$("btnPermDelete")?.addEventListener("click",async()=>{if(!confirm("Delete permanently?"))return;await deletePermanently(id);$("viewModal").classList.add("hidden");});}
+  $("viewBody").querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>{const f=b.dataset.copy;const v=f==="password"?e.password:f==="seed"?(e.words?e.words.join(" "):e.seed):f==="passphrase"?e.passphrase:f==="content"?e.content:f==="url"?e.url:e[f];navigator.clipboard.writeText(v||"").then(()=>{toast("Copied · clears in 30s");setTimeout(()=>navigator.clipboard.writeText("").catch(()=>{}),30000);});}));
+  $("viewBody").querySelectorAll("[data-copy-text]").forEach(b=>b.addEventListener("click",()=>navigator.clipboard.writeText(b.dataset.copyText).then(()=>toast("Copied"))));
+  $("viewBody").querySelectorAll("[data-reveal]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.reveal;if(k==="pw"){const s=$("pwH");if(s.textContent.startsWith("•")){s.textContent=e.password;if(revealT>0){clearTimeout(viewRevealTimers.pw);viewRevealTimers.pw=setTimeout(()=>{const el=$("pwH");if(el){el.textContent="••••••••";toast("Auto-hidden");}},revealT*1000);}}else{s.textContent="••••••••";clearTimeout(viewRevealTimers.pw);}}else if(k==="pass"){const s=$("passH");if(s.textContent.startsWith("•")){s.textContent=e.passphrase;if(revealT>0){clearTimeout(viewRevealTimers.pass);viewRevealTimers.pass=setTimeout(()=>{const el=$("passH");if(el)el.textContent="••••••••";},revealT*1000);}}else s.textContent="••••••••";}else{const w=$("seedGridW");w.classList.toggle("hidden");if(!w.classList.contains("hidden")&&revealT>0){clearTimeout(viewRevealTimers.seed);viewRevealTimers.seed=setTimeout(()=>{const el=$("seedGridW");if(el)el.classList.add("hidden");toast("Auto-hidden");},revealT*1000);}}}));
+  if(e.type==="password"&&e.totpSecret){const el=$("viewTotp");const rt=async()=>{try{const code=await totp(e.totpSecret);const left=totpTimeLeft();el.innerHTML=code.replace(/(.{3})/,"$1 ")+' <span style="font-size:14px;color:var(--ink-2);">('+left+"s)</span>";}catch{el.innerHTML='<span style="color:var(--danger);font-size:14px;">Invalid</span>';}};rt();if(viewTotpInterval)clearInterval(viewTotpInterval);viewTotpInterval=setInterval(rt,1000);}
+  $("viewModal").classList.remove("hidden");
+}
+function vf(l,v,ck){return '<div class="view-field"><div class="view-label">'+l+'</div><div class="view-value"><span class="val">'+esc(v)+'</span>'+(ck?'<div class="va"><button class="ib-mini" data-copy="'+ck+'"><span class="icon-sm">'+ICONS.copy+'</span></button></div>':"")+'</div></div>';}
+
+// ===== GENERATOR =====
+function openGeneratorFor(id){genTarget=id;$("genModal").classList.remove("hidden");regen();}
+$("btnCloseGen").addEventListener("click",()=>$("genModal").classList.add("hidden"));
+$("btnRegen").addEventListener("click",regen);
+$("genLen").addEventListener("input",()=>{$("lenLabel").textContent=$("genLen").value;regen();});
+["genUpper","genLower","genNum","genSym"].forEach(id=>$(id).addEventListener("change",regen));
+$("btnCopyGen").addEventListener("click",()=>navigator.clipboard.writeText($("genOutput").textContent).then(()=>toast("Copied")));
+$("btnUseGen").addEventListener("click",()=>{if(genTarget){$(genTarget).value=$("genOutput").textContent;updatePwStrength();}$("genModal").classList.add("hidden");});
+function regen(){const len=parseInt($("genLen").value,10);let chars="";if($("genUpper").checked)chars+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";if($("genLower").checked)chars+="abcdefghijklmnopqrstuvwxyz";if($("genNum").checked)chars+="0123456789";if($("genSym").checked)chars+="!@#$%^&*()-_=+[]{};:,.<>?";if(!chars){$("genOutput").textContent="";return;}const bytes=rand(len);let out="";for(let i=0;i<len;i++)out+=chars[bytes[i]%chars.length];$("genOutput").textContent=out;}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener("keydown",e=>{if(!encKey)return;const inField=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);if(e.key==="Escape"){const openM=document.querySelector(".modal:not(.hidden)");if(openM){openM.classList.add("hidden");e.preventDefault();return;}if(!$("fabMenu").classList.contains("hidden")){closeFab();return;}if(bulkMode){exitBulk();return;}}if(inField)return;if(e.key==="/"){e.preventDefault();($("searchInput")||$("vaultSearch"))?.focus();return;}if(e.key==="1"){document.querySelector('[data-page="home"]').click();return;}if(e.key==="2"){document.querySelector('[data-page="vault"]').click();return;}if(e.key==="3"){document.querySelector('[data-page="insights"]').click();return;}if(e.key==="4"){document.querySelector('[data-page="settings"]').click();return;}if(e.key==="n"&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openPasswordModal(null);return;}if(e.key==="N"&&e.shiftKey&&!e.ctrlKey){e.preventDefault();openSeedModal(null);return;}if((e.ctrlKey||e.metaKey)&&e.key==="n"){e.preventDefault();openNoteModal(null);return;}if((e.ctrlKey||e.metaKey)&&e.key==="l"){e.preventDefault();lockApp();return;}if(e.key==="g"){e.preventDefault();openGeneratorFor(null);return;}});
+
+$("btnHeroToggle")?.addEventListener("click",()=>{heroHidden=!heroHidden;renderHome();});
+function initTheme(){const mode=getSet().theme||"light";applyTheme(mode);}
+initTheme();showLock();
+})();
+</script>
+</body>
+</html>
